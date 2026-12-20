@@ -22,6 +22,8 @@ const pages = [
   "reports.html",
   "cognitive.html",
   "medications.html",
+  "education.html",
+  "pose-guide.html",
   "ai-chat.html",
   "privacy.html",
   "terms.html",
@@ -60,48 +62,49 @@ function copyClassicApplicationAssets() {
 }
 
 function netlifyFunctionsPlugin() {
+  const vercelRouteMap = {
+    "/api/ask-gemini": "./api/ask-gemini.js",
+    "/api/wellora-tip": "./api/wellora-tip.js",
+    "/api/push-config": "./api/push-config.js",
+    "/api/push-subscribe": "./api/push-subscribe.js",
+    "/api/push-test": "./api/push-test.js",
+    "/api/push-dispatch": "./api/push-dispatch.js"
+  };
+
+  const netlifyRouteMap = {
+    "/.netlify/functions/ask-gemini": "./netlify/functions/ask-gemini.js",
+    "/.netlify/functions/wellora-tip": "./netlify/functions/wellora-tip.js",
+    "/.netlify/functions/ai-summarize": "./netlify/functions/ai-summarize.js",
+    "/api/ai-summarize": "./netlify/functions/ai-summarize.js"
+  };
+
   const handleFunction = async (req, res, next) => {
     const url = req.url?.split("?")[0];
-    if (url === "/.netlify/functions/ask-gemini" || url === "/api/ask-gemini") {
+
+    if (url && vercelRouteMap[url]) {
       try {
-        const chunks = [];
-        for await (const chunk of req) {
-          chunks.push(chunk);
-        }
-        const body = Buffer.concat(chunks).toString("utf-8");
-        const askGemini = await import("./netlify/functions/ask-gemini.js");
-        const handler = askGemini.handler || askGemini.default?.handler;
-        const result = await handler({
-          httpMethod: req.method,
-          headers: req.headers,
-          body
-        });
-        res.statusCode = result.statusCode || 200;
-        if (result.headers) {
-          for (const [k, v] of Object.entries(result.headers)) {
-            res.setHeader(k, v);
-          }
-        }
-        res.end(result.body || "");
+        const mod = await import(vercelRouteMap[url]);
+        const handler = mod.default || mod;
+        await handler(req, res);
         return;
       } catch (err) {
-        console.error("Error in ask-gemini handler:", err);
+        console.error(`Error in ${url} handler:`, err);
         res.statusCode = 500;
         res.setHeader("Content-Type", "application/json");
-        res.end(JSON.stringify({ error: err.message }));
+        res.end(JSON.stringify({ error: "Server route error." }));
         return;
       }
     }
 
-    if (url === "/.netlify/functions/ai-summarize" || url === "/api/ai-summarize") {
+    if (url && netlifyRouteMap[url]) {
       try {
         const chunks = [];
         for await (const chunk of req) {
           chunks.push(chunk);
         }
         const body = Buffer.concat(chunks).toString("utf-8");
-        const aiSummarize = await import("./netlify/functions/ai-summarize.js");
-        const handler = aiSummarize.handler || aiSummarize.default?.handler;
+        const mod = await import(netlifyRouteMap[url]);
+        const handler = mod.handler || mod.default?.handler;
         const result = await handler({
           httpMethod: req.method,
           headers: req.headers,
@@ -116,10 +119,10 @@ function netlifyFunctionsPlugin() {
         res.end(result.body || "");
         return;
       } catch (err) {
-        console.error("Error in ai-summarize handler:", err);
+        console.error(`Error in ${url} handler:`, err);
         res.statusCode = 500;
         res.setHeader("Content-Type", "application/json");
-        res.end(JSON.stringify({ error: err.message }));
+        res.end(JSON.stringify({ error: "Server function error." }));
         return;
       }
     }

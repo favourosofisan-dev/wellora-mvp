@@ -7,7 +7,7 @@
     "dev": "vite --host 0.0.0.0 --port 3000",
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0 --port 3000",
-    "lint": "node --check *.js netlify/functions/*.js"
+    "lint": "node --check *.js lib/*.js api/*.js netlify/functions/*.js"
   },
   "devDependencies": {
     "vite": "^7.1.7"
@@ -16,6 +16,8 @@
     "node": ">=20.19.0"
   },
   "dependencies": {
-    "@google/genai": "^3.3.0"
+    "@google/genai": "^3.3.0",
+    "@mediapipe/tasks-vision": "^1.5.0",
+    "web-push": "^4.0.0"
   }
 }

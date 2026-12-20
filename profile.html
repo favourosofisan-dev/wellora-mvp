@@ -890,40 +890,48 @@
     <div class="care-modal">
       <div class="care-modal-header">
         <h2 id="pathwayModalTitle">Change Care Pathway</h2>
-        <button class="edit-chip" type="button" id="closePathwayModalBtn">Close</button>
+        <button class="edit-chip" type="button" id="closePathwayModalBtn" style="min-height: 44px; padding: 0 8px;">Close</button>
       </div>
 
-      <div id="pathwayEditView" style="display: grid; gap: 14px;">
-        <div>
-          <p class="detail-label" style="margin: 0 0 8px;">1. Select your primary pathway</p>
-          <div class="care-option-list" id="modalPrimaryList"></div>
+      <div class="care-modal-view" id="pathwayEditView">
+        <div class="care-modal-body" id="pathwayEditBody">
+          <div>
+            <p class="detail-label" style="margin: 0 0 8px;">1. Select your primary pathway</p>
+            <div class="care-option-list" id="modalPrimaryList"></div>
+          </div>
+          <div>
+            <p class="detail-label" style="margin: 0 0 8px;">2. Secondary interests (optional)</p>
+            <div class="care-option-list" id="modalSecondaryList"></div>
+          </div>
+          <div>
+            <p class="detail-label" style="margin: 0 0 8px;">3. Activity preferences</p>
+            <div class="care-option-list" id="modalActivitiesList"></div>
+          </div>
+          <p class="care-error" id="pathwayModalError" hidden></p>
         </div>
-        <div>
-          <p class="detail-label" style="margin: 0 0 8px;">2. Secondary interests (optional)</p>
-          <div class="care-option-list" id="modalSecondaryList"></div>
+        <div class="care-modal-footer">
+          <button class="care-btn-primary" type="button" id="reviewPathwayBtn">Review Change</button>
         </div>
-        <div>
-          <p class="detail-label" style="margin: 0 0 8px;">3. Activity preferences</p>
-          <div class="care-option-list" id="modalActivitiesList"></div>
-        </div>
-        <p class="care-error" id="pathwayModalError" hidden></p>
-        <button class="care-btn-primary" type="button" id="reviewPathwayBtn">Review Change</button>
       </div>
 
-      <div id="pathwayConfirmView" hidden style="display: grid; gap: 12px;">
-        <p class="care-notice">
-          Changing your pathway updates your Home dashboard order and Wellora AI guidance. Your exercise history, journals, medication reminders, daily check-ins, and caregiver connections will all stay safe and unchanged.
-        </p>
-        <div class="detail-content" style="padding: 10px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
-          <p class="detail-label">New Primary Pathway</p>
-          <p class="detail-value" id="confirmPrimaryLabel"></p>
-          <p class="detail-label" style="margin-top: 8px;">Secondary Interests</p>
-          <p class="detail-value" id="confirmSecondaryLabel"></p>
-          <p class="detail-label" style="margin-top: 8px;">Activity Preferences</p>
-          <p class="detail-value" id="confirmActivitiesLabel"></p>
+      <div class="care-modal-view" id="pathwayConfirmView" hidden>
+        <div class="care-modal-body">
+          <p class="care-notice">
+            Changing your pathway updates your Home dashboard order, tailored exercise tips, and Wellora AI guidance. Your exercise history, journals, medication reminders, daily check-ins, hydration logs, bookmarks, and caregiver connections will all stay safe and unchanged.
+          </p>
+          <div class="detail-content" style="padding: 12px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+            <p class="detail-label">New Primary Pathway</p>
+            <p class="detail-value" id="confirmPrimaryLabel"></p>
+            <p class="detail-label" style="margin-top: 10px;">Secondary Interests</p>
+            <p class="detail-value" id="confirmSecondaryLabel"></p>
+            <p class="detail-label" style="margin-top: 10px;">Activity Preferences</p>
+            <p class="detail-value" id="confirmActivitiesLabel"></p>
+          </div>
         </div>
-        <button class="care-btn-primary" type="button" id="confirmSavePathwayBtn">Confirm and Save</button>
-        <button class="care-btn-secondary" type="button" id="backToPathwayEditBtn">Back to Edit</button>
+        <div class="care-modal-footer">
+          <button class="care-btn-primary" type="button" id="confirmSavePathwayBtn">Confirm and Save</button>
+          <button class="care-btn-secondary" type="button" id="backToPathwayEditBtn">Back to Edit</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1295,6 +1303,11 @@
       });
     }
 
+    function closePathwayModal() {
+      if (pathwayModal) pathwayModal.hidden = true;
+      document.body.classList.remove("care-modal-open");
+    }
+
     function openPathwayModal() {
       const cp = care.getCareProfile(currentAuthUser);
       draftPathway = {
@@ -1307,15 +1320,23 @@
       pathwayConfirmView.hidden = true;
       renderPathwayModalChoices();
       pathwayModal.hidden = false;
+      document.body.classList.add("care-modal-open");
+      const editBody = document.getElementById("pathwayEditBody");
+      if (editBody) editBody.scrollTop = 0;
     }
 
     if (changePathwayButton) changePathwayButton.addEventListener("click", openPathwayModal);
-    if (closePathwayModalBtn) closePathwayModalBtn.addEventListener("click", function () { pathwayModal.hidden = true; });
+    if (closePathwayModalBtn) closePathwayModalBtn.addEventListener("click", closePathwayModal);
     if (pathwayModal) {
       pathwayModal.addEventListener("click", function (event) {
-        if (event.target === pathwayModal) pathwayModal.hidden = true;
+        if (event.target === pathwayModal) closePathwayModal();
       });
     }
+    window.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && pathwayModal && !pathwayModal.hidden) {
+        closePathwayModal();
+      }
+    });
     if (reviewPathwayBtn) {
       reviewPathwayBtn.addEventListener("click", function () {
         document.getElementById("confirmPrimaryLabel").textContent = care.getPathwayInfo(draftPathway.primaryPathway).label;
@@ -1348,7 +1369,7 @@
         });
         confirmSavePathwayBtn.disabled = false;
         confirmSavePathwayBtn.textContent = "Confirm and Save";
-        pathwayModal.hidden = true;
+        closePathwayModal();
         profile.mainGoal = care.getPathwayInfo(res.profile.primaryPathway).mappedGoal;
         saveProfile(profile);
         renderProfile();

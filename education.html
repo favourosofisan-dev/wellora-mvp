@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#8d4d2c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Wellora">
+  <title>Educational Library | Wellora</title>
+  <link rel="apple-touch-icon" href="/image/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/png" href="image/wellora logo.png">
+  <link rel="stylesheet" href="layout.css">
+  <style>
+    :root {
+      --bg: #fbf7f2;
+      --text: #1a1512;
+      --muted: #52443a;
+      --accent: #b44312;
+      --accent-hover: #9a3412;
+      --border: #ebdcd0;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      width: 100%;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .page {
+      width: 100%;
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      padding: calc(env(safe-area-inset-top, 0px) + 10px) 8px 8px;
+    }
+
+    .screen {
+      width: min(100%, 820px);
+      min-height: calc(100dvh - 18px);
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .app-shell {
+      flex: 1;
+      padding: 16px 18px 118px;
+      overflow-y: auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 4px 0 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .topbar-copy p {
+      margin: 0;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .topbar-copy h1 {
+      margin: 2px 0 0;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .intro {
+      margin: 0 0 14px;
+      font-size: 0.96rem;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .search-row {
+      position: relative;
+      margin-bottom: 12px;
+    }
+
+    .search-input {
+      width: 100%;
+      min-height: 50px;
+      padding: 12px 16px 12px 44px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: #fcfbf9;
+      color: var(--text);
+      font: inherit;
+      font-size: 0.98rem;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: #ffffff;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+      display: flex;
+    }
+
+    .filter-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .filter-btn {
+      min-height: 40px;
+      padding: 7px 13px;
+      border-radius: 10px;
+      border: 1.5px solid #dfd0c4;
+      background: #fcfbf9;
+      color: var(--text);
+      font: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .filter-btn:hover,
+    .filter-btn:focus-visible {
+      border-color: var(--accent);
+      outline: none;
+    }
+
+    .filter-btn.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .pathway-note {
+      margin: 0 0 12px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .guide-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .guide-row {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px 16px;
+      background: #fcfbf9;
+      display: grid;
+      gap: 10px;
+    }
+
+    .guide-row-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .guide-meta {
+      margin: 0 0 4px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: 0.03em;
+    }
+
+    .guide-title {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .guide-summary {
+      margin: 0;
+      font-size: 0.94rem;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .guide-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .empty-state {
+      border: 1px dashed #d7c5b7;
+      border-radius: 16px;
+      padding: 24px 18px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.96rem;
+      line-height: 1.5;
+    }
+
+    .reader-section h3 {
+      margin: 0 0 6px;
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .reader-section p {
+      margin: 0;
+      font-size: 0.96rem;
+      line-height: 1.62;
+      color: #3a2f29;
+    }
+
+    .takeaways-box {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+
+    .takeaways-box h3 {
+      margin: 0 0 8px;
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .takeaways-box ul {
+      margin: 0;
+      padding-left: 18px;
+      display: grid;
+      gap: 6px;
+      font-size: 0.93rem;
+      line-height: 1.48;
+      color: #3a2f29;
+    }
+
+    .speech-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #fbf7f2;
+      border: 1px solid var(--border);
+    }
+
+    .speech-status {
+      font-size: 0.84rem;
+      color: var(--muted);
+      font-weight: 700;
+      margin-left: auto;
+    }
+
+    .bottom-disclaimer {
+      margin: 22px 0 0;
+      font-size: 0.84rem;
+      line-height: 1.48;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 50%;
+      bottom: max(10px, env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%);
+      width: min(calc(100% - 16px), 804px);
+      z-index: 200;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding: 8px;
+      background: rgba(255, 255, 255, 0.97);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 10px 26px rgba(26, 21, 18, 0.12);
+    }
+
+    .nav-item {
+      min-height: 52px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .nav-item.active {
+      background: #fff3eb;
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <main class="screen">
+      <div class="app-shell">
+        <header class="topbar">
+          <a href="home.html" class="back-btn" aria-label="Back to Home" title="Back to Home">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </a>
+          <div class="topbar-copy">
+            <p>Wellora Learning</p>
+            <h1>Educational Library</h1>
+          </div>
+        </header>
+
+        <p class="intro">Plain-language guides on balance, daily routines, hydration, calm sleep, and caring together. Save favorites to revisit anytime, or tap Read Aloud.</p>
+
+        <div class="search-row">
+          <span class="search-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </span>
+          <input id="librarySearch" class="search-input" type="search" placeholder="Search guides (e.g., water, chair, sleep, routine)..." aria-label="Search educational guides">
+        </div>
+
+        <div id="topicFilters" class="filter-strip" role="group" aria-label="Filter guides by topic"></div>
+        <p id="pathwayOrderNote" class="pathway-note"></p>
+        <div id="guideList" class="guide-list"></div>
+
+        <p class="bottom-disclaimer">These guides share everyday senior wellness information only. They do not diagnose conditions or replace advice from your doctor, nurse, or pharmacist.</p>
+      </div>
+    </main>
+  </div>
+
+  <!-- Scrollable Reader Modal -->
+  <div id="readerBackdrop" class="care-modal-backdrop" hidden>
+    <div class="care-modal" role="dialog" aria-modal="true" aria-labelledby="readerTitle" style="max-width: 620px;">
+      <div class="care-modal-header">
+        <div>
+          <p id="readerTopic" class="guide-meta" style="margin:0 0 2px;"></p>
+          <h2 id="readerTitle">Guide</h2>
+        </div>
+        <button id="closeReaderBtn" type="button" class="care-link-btn" aria-label="Close guide">Close</button>
+      </div>
+
+      <div id="readerBody" class="care-modal-body">
+        <div class="speech-bar">
+          <button id="speakPlayBtn" type="button" class="care-link-btn care-link-btn--primary">Read Aloud</button>
+          <button id="speakPauseBtn" type="button" class="care-link-btn" hidden>Pause</button>
+          <button id="speakStopBtn" type="button" class="care-link-btn" hidden>Stop</button>
+          <span id="speechStatus" class="speech-status"></span>
+        </div>
+
+        <section class="ai-tip-card" aria-live="polite">
+          <div class="ai-tip-head">
+            <p class="ai-tip-kicker">For Your Pathway</p>
+            <button id="refreshGuideTipBtn" type="button" class="care-link-btn" style="min-height:36px;padding:4px 10px;font-size:0.8rem;">Refresh</button>
+          </div>
+          <p id="guideAiTipText" class="ai-tip-body">Personalizing a short tip based on your care pathway...</p>
+          <p id="guideAiTipMeta" class="ai-tip-meta"></p>
+        </section>
+
+        <div id="readerSections" style="display:grid;gap:14px;"></div>
+
+        <div class="takeaways-box">
+          <h3>Key Takeaways</h3>
+          <ul id="readerTakeaways"></ul>
+        </div>
+      </div>
+
+      <div class="care-modal-footer">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="readerBookmarkBtn" type="button" class="care-link-btn" style="flex:1 1 150px;">Save Guide</button>
+          <a id="readerAskAiBtn" href="ai-chat.html" class="care-link-btn care-link-btn--primary" style="flex:1 1 180px;">Ask Wellora AI</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <a href="home.html" class="nav-item">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+      <span>Home</span>
+    </a>
+    <a href="progress.html" class="nav-item">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+      <span>Progress</span>
+    </a>
+    <a href="ai-chat.html" class="nav-item">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+      <span>Ask AI</span>
+    </a>
+    <a href="profile.html" class="nav-item">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+      <span>Profile</span>
+    </a>
+  </nav>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="wellora-care.js"></script>
+  <script src="wellora-library.js"></script>
+  <script src="pwa.js"></script>
+  <script src="wellora-guide.js"></script>
+  <script>
+    (function () {
+      const searchInput = document.getElementById("librarySearch");
+      const filterStrip = document.getElementById("topicFilters");
+      const guideListEl = document.getElementById("guideList");
+      const pathwayOrderNote = document.getElementById("pathwayOrderNote");
+
+      const readerBackdrop = document.getElementById("readerBackdrop");
+      const readerBody = document.getElementById("readerBody");
+      const readerTopic = document.getElementById("readerTopic");
+      const readerTitle = document.getElementById("readerTitle");
+      const readerSections = document.getElementById("readerSections");
+      const readerTakeaways = document.getElementById("readerTakeaways");
+      const readerBookmarkBtn = document.getElementById("readerBookmarkBtn");
+      const readerAskAiBtn = document.getElementById("readerAskAiBtn");
+      const closeReaderBtn = document.getElementById("closeReaderBtn");
+
+      const guideAiTipText = document.getElementById("guideAiTipText");
+      const guideAiTipMeta = document.getElementById("guideAiTipMeta");
+      const refreshGuideTipBtn = document.getElementById("refreshGuideTipBtn");
+
+      const speakPlayBtn = document.getElementById("speakPlayBtn");
+      const speakPauseBtn = document.getElementById("speakPauseBtn");
+      const speakStopBtn = document.getElementById("speakStopBtn");
+      const speechStatus = document.getElementById("speechStatus");
+
+      let activeUser = null;
+      let activeTopic = "all";
+      let activeGuide = null;
+      let speechSupported = typeof window.speechSynthesis !== "undefined" && typeof window.SpeechSynthesisUtterance !== "undefined";
+      let isPaused = false;
+
+      function getBookmarks() {
+        return window.WelloraCare.readBookmarkedGuides(activeUser);
+      }
+
+      function renderFilters() {
+        const savedCount = getBookmarks().length;
+        filterStrip.innerHTML = "";
+        window.WelloraLibrary.TOPICS.forEach(function (topic) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "filter-btn" + (activeTopic === topic.id ? " is-active" : "");
+          btn.textContent = topic.id === "saved" ? ("Saved (" + savedCount + ")") : topic.label;
+          btn.addEventListener("click", function () {
+            activeTopic = topic.id;
+            renderFilters();
+            renderGuides();
+          });
+          filterStrip.appendChild(btn);
+        });
+      }
+
+      function sortForPathway(guides) {
+        const cp = window.WelloraCare.getCareProfile(activeUser);
+        const primary = cp.primaryPathway;
+        return guides.slice().sort(function (a, b) {
+          const aMatch = a.pathways.indexOf(primary) !== -1 ? 0 : 1;
+          const bMatch = b.pathways.indexOf(primary) !== -1 ? 0 : 1;
+          if (aMatch !== bMatch) return aMatch - bMatch;
+          const aPrimary = a.pathways[0] === primary ? 0 : 1;
+          const bPrimary = b.pathways[0] === primary ? 0 : 1;
+          return aPrimary - bPrimary;
+        });
+      }
+
+      function renderGuides() {
+        const q = String(searchInput.value || "").trim().toLowerCase();
+        const savedIds = getBookmarks();
+        const cp = window.WelloraCare.getCareProfile(activeUser);
+        const info = window.WelloraCare.getPathwayInfo(cp.primaryPathway);
+        pathwayOrderNote.textContent = "Showing guides ordered first for your " + info.shortTitle + " pathway.";
+
+        let items = window.WelloraLibrary.GUIDES.filter(function (g) {
+          if (activeTopic === "saved" && savedIds.indexOf(g.id) === -1) return false;
+          if (activeTopic !== "all" && activeTopic !== "saved" && g.topic !== activeTopic) return false;
+          if (!q) return true;
+          const haystack = [
+            g.title,
+            g.topic,
+            g.summary,
+            g.takeaways.join(" "),
+            g.sections.map(function (s) { return s.heading + " " + s.text; }).join(" ")
+          ].join(" ").toLowerCase();
+          return haystack.indexOf(q) !== -1;
+        });
+
+        items = sortForPathway(items);
+        guideListEl.innerHTML = "";
+
+        if (!items.length) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.textContent = activeTopic === "saved"
+            ? "You have not saved any guides yet. Open any guide and tap Save Guide to keep it here."
+            : "No guides matched your search. Try a simpler word like water, chair, sleep, or balance.";
+          guideListEl.appendChild(empty);
+          return;
+        }
+
+        items.forEach(function (guide) {
+          const isSaved = savedIds.indexOf(guide.id) !== -1;
+          const isPathwayMatch = guide.pathways[0] === cp.primaryPathway;
+          const row = document.createElement("article");
+          row.className = "guide-row";
+
+          const top = document.createElement("div");
+          top.className = "guide-row-top";
+
+          const copy = document.createElement("div");
+          const meta = document.createElement("p");
+          meta.className = "guide-meta";
+          meta.textContent = guide.topic + " · " + guide.readMinutes + " min read" + (isPathwayMatch ? " · Recommended" : "");
+          const title = document.createElement("h2");
+          title.className = "guide-title";
+          title.textContent = guide.title;
+          copy.appendChild(meta);
+          copy.appendChild(title);
+          top.appendChild(copy);
+
+          const summary = document.createElement("p");
+          summary.className = "guide-summary";
+          summary.textContent = guide.summary;
+
+          const actions = document.createElement("div");
+          actions.className = "guide-actions";
+
+          const readBtn = document.createElement("button");
+          readBtn.type = "button";
+          readBtn.className = "care-link-btn care-link-btn--primary";
+          readBtn.textContent = "Read Guide";
+          readBtn.addEventListener("click", function () { openReader(guide); });
+
+          const saveBtn = document.createElement("button");
+          saveBtn.type = "button";
+          saveBtn.className = "care-link-btn";
+          saveBtn.textContent = isSaved ? "Saved" : "Save";
+          saveBtn.setAttribute("aria-pressed", isSaved ? "true" : "false");
+          saveBtn.addEventListener("click", function () {
+            window.WelloraCare.toggleGuideBookmark(activeUser, guide.id);
+            renderFilters();
+            renderGuides();
+          });
+
+          actions.appendChild(readBtn);
+          actions.appendChild(saveBtn);
+
+          row.appendChild(top);
+          row.appendChild(summary);
+          row.appendChild(actions);
+          guideListEl.appendChild(row);
+        });
+      }
+
+      function stopSpeech() {
+        isPaused = false;
+        if (speechSupported) {
+          try { window.speechSynthesis.cancel(); } catch (e) {}
+        }
+        speakPlayBtn.textContent = "Read Aloud";
+        speakPauseBtn.hidden = true;
+        speakStopBtn.hidden = true;
+        speechStatus.textContent = speechSupported ? "" : "Read Aloud unavailable here";
+      }
+
+      function startSpeech() {
+        if (!speechSupported || !activeGuide) return;
+        if (isPaused) {
+          try {
+            window.speechSynthesis.resume();
+            isPaused = false;
+            speakPauseBtn.textContent = "Pause";
+            speechStatus.textContent = "Reading...";
+          } catch (e) {}
+          return;
+        }
+        stopSpeech();
+        const text = [
+          activeGuide.title,
+          activeGuide.summary,
+          activeGuide.sections.map(function (s) { return s.heading + ". " + s.text; }).join(" "),
+          "Key takeaways. " + activeGuide.takeaways.join(" ")
+        ].join(". ");
+
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.rate = 0.92;
+        utter.pitch = 1;
+        utter.onend = stopSpeech;
+        utter.onerror = stopSpeech;
+        speakPauseBtn.hidden = false;
+        speakStopBtn.hidden = false;
+        speakPauseBtn.textContent = "Pause";
+        speakPlayBtn.textContent = "Restart";
+        speechStatus.textContent = "Reading...";
+        try {
+          window.speechSynthesis.speak(utter);
+        } catch (e) {
+          stopSpeech();
+        }
+      }
+
+      async function loadGuideAiTip(guide, forceRefresh) {
+        if (!guide) return;
+        if (!forceRefresh) {
+          const cached = window.WelloraCare.readCachedTip(activeUser, "guide", guide.id);
+          if (cached) {
+            guideAiTipText.textContent = cached.text;
+            guideAiTipMeta.textContent = cached.live
+              ? "Tailored from your onboarding choices (saved on this device)."
+              : "Pathway tip ready. Live AI suggestions activate once GEMINI_API_KEY is set.";
+            return;
+          }
+        }
+
+        guideAiTipText.textContent = "Preparing a tailored note for your care pathway...";
+        guideAiTipMeta.textContent = "";
+        refreshGuideTipBtn.disabled = true;
+
+        try {
+          const res = await fetch("/api/wellora-tip", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              type: "guide",
+              title: guide.title,
+              category: guide.topic,
+              difficulty: guide.readMinutes + " min read",
+              summary: guide.summary,
+              careContext: window.WelloraCare.getAiCareContext(activeUser)
+            })
+          });
+          const data = await res.json();
+          if (data && data.tip) {
+            guideAiTipText.textContent = data.tip;
+            guideAiTipMeta.textContent = data.live
+              ? "Tailored from your onboarding choices."
+              : "Helpful pathway guidance (live AI turns on when GEMINI_API_KEY is configured).";
+            window.WelloraCare.saveCachedTip(activeUser, "guide", guide.id, data.tip, data.live);
+          } else {
+            guideAiTipText.textContent = "Take your time reading this guide and pair one small idea with a familiar daily routine.";
+          }
+        } catch (e) {
+          guideAiTipText.textContent = "Take your time reading this guide and pair one small idea with a familiar daily routine.";
+          guideAiTipMeta.textContent = "Offline fallback tip.";
+        } finally {
+          refreshGuideTipBtn.disabled = false;
+        }
+      }
+
+      function updateReaderBookmarkButton() {
+        if (!activeGuide) return;
+        const saved = getBookmarks().indexOf(activeGuide.id) !== -1;
+        readerBookmarkBtn.textContent = saved ? "Saved in Library" : "Save Guide";
+      }
+
+      function openReader(guide) {
+        activeGuide = guide;
+        stopSpeech();
+        readerTopic.textContent = guide.topic + " · " + guide.readMinutes + " min read";
+        readerTitle.textContent = guide.title;
+        readerSections.innerHTML = "";
+
+        guide.sections.forEach(function (sec) {
+          const div = document.createElement("div");
+          div.className = "reader-section";
+          const h3 = document.createElement("h3");
+          h3.textContent = sec.heading;
+          const p = document.createElement("p");
+          p.textContent = sec.text;
+          div.appendChild(h3);
+          div.appendChild(p);
+          readerSections.appendChild(div);
+        });
+
+        readerTakeaways.innerHTML = "";
+        guide.takeaways.forEach(function (t) {
+          const li = document.createElement("li");
+          li.textContent = t;
+          readerTakeaways.appendChild(li);
+        });
+
+        updateReaderBookmarkButton();
+        readerAskAiBtn.href = "ai-chat.html?prompt=" + encodeURIComponent("Can you give me simple extra tips about \"" + guide.title + "\"?");
+        readerBackdrop.hidden = false;
+        document.body.classList.add("care-modal-open");
+        readerBody.scrollTop = 0;
+
+        if (!speechSupported) {
+          speakPlayBtn.disabled = true;
+          speechStatus.textContent = "Read Aloud unavailable on this browser";
+        }
+        loadGuideAiTip(guide, false);
+      }
+
+      function closeReader() {
+        stopSpeech();
+        readerBackdrop.hidden = true;
+        document.body.classList.remove("care-modal-open");
+        activeGuide = null;
+      }
+
+      searchInput.addEventListener("input", renderGuides);
+      closeReaderBtn.addEventListener("click", closeReader);
+      readerBackdrop.addEventListener("click", function (e) {
+        if (e.target === readerBackdrop) closeReader();
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && !readerBackdrop.hidden) closeReader();
+      });
+      readerBookmarkBtn.addEventListener("click", function () {
+        if (!activeGuide) return;
+        window.WelloraCare.toggleGuideBookmark(activeUser, activeGuide.id);
+        updateReaderBookmarkButton();
+        renderFilters();
+        renderGuides();
+      });
+      refreshGuideTipBtn.addEventListener("click", function () {
+        if (activeGuide) loadGuideAiTip(activeGuide, true);
+      });
+      speakPlayBtn.addEventListener("click", startSpeech);
+      speakPauseBtn.addEventListener("click", function () {
+        if (!speechSupported) return;
+        if (!isPaused) {
+          try {
+            window.speechSynthesis.pause();
+            isPaused = true;
+            speakPauseBtn.textContent = "Resume";
+            speechStatus.textContent = "Paused";
+          } catch (e) {}
+        } else {
+          startSpeech();
+        }
+      });
+      speakStopBtn.addEventListener("click", stopSpeech);
+      window.addEventListener("pagehide", stopSpeech);
+
+      async function init() {
+        try {
+          if (typeof window.createWelloraSupabaseClient === "function") {
+            const client = window.createWelloraSupabaseClient();
+            const sessionRes = await client.auth.getSession();
+            activeUser = sessionRes && sessionRes.data && sessionRes.data.session ? sessionRes.data.session.user : null;
+          }
+        } catch (e) {
+          activeUser = null;
+        }
+        window.WelloraCare.applyCalmMode(activeUser);
+        renderFilters();
+        renderGuides();
+
+        const params = new URLSearchParams(window.location.search);
+        const guideId = params.get("guide");
+        if (guideId) {
+          const found = window.WelloraLibrary.getById(guideId);
+          if (found) openReader(found);
+        }
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

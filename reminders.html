@@ -494,7 +494,108 @@
           <p id="previewText">Your morning reminder will appear here after you save your settings.</p>
         </section>
 
+        <!-- Hydration Reminders & Daily Water Tracker -->
+        <section class="panel" style="margin-top:16px;padding:18px;border:1px solid var(--border);border-radius:18px;background:#fcfbf9;display:grid;gap:14px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+            <div>
+              <h2 style="margin:0;font-size:1.12rem;font-weight:800;color:#1a1512;">Hydration Reminders</h2>
+              <p class="hint" style="margin:4px 0 0;">Gentle daytime sips with an easy glass counter.</p>
+            </div>
+            <label class="switch" aria-label="Enable hydration reminders">
+              <input type="checkbox" id="hydrationEnabledToggle">
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div style="padding:14px;border-radius:14px;background:#ffffff;border:1px solid var(--border);display:grid;gap:10px;">
+            <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;">
+              <strong id="hydrationCountText" style="font-size:1.16rem;color:#1a1512;">0 of 6 glasses today</strong>
+              <span id="hydrationPercentText" style="font-size:0.86rem;font-weight:800;color:#b44312;">0%</span>
+            </div>
+            <div style="height:10px;border-radius:999px;background:#efe4da;overflow:hidden;">
+              <div id="hydrationProgressBar" style="height:100%;width:0%;background:#b44312;transition:width 0.25s ease;"></div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" id="logWaterBtn" class="care-link-btn care-link-btn--primary" style="flex:1 1 160px;">+ Log a Glass</button>
+              <button type="button" id="undoWaterBtn" class="care-link-btn">Undo</button>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
+            <div class="field-row" style="margin:0;">
+              <label class="field-label" for="hydrationInterval">Remind every</label>
+              <select id="hydrationInterval" class="input" style="min-height:46px;">
+                <option value="1">1 hour</option>
+                <option value="2" selected>2 hours</option>
+                <option value="3">3 hours</option>
+                <option value="4">4 hours</option>
+              </select>
+            </div>
+            <div class="field-row" style="margin:0;">
+              <label class="field-label" for="hydrationGoal">Daily glass goal</label>
+              <select id="hydrationGoal" class="input" style="min-height:46px;">
+                <option value="4">4 glasses</option>
+                <option value="6" selected>6 glasses</option>
+                <option value="8">8 glasses</option>
+                <option value="10">10 glasses</option>
+              </select>
+            </div>
+            <div class="field-row" style="margin:0;">
+              <label class="field-label" for="hydrationStartHour">Start hour</label>
+              <select id="hydrationStartHour" class="input" style="min-height:46px;">
+                <option value="7">7:00 AM</option>
+                <option value="8" selected>8:00 AM</option>
+                <option value="9">9:00 AM</option>
+                <option value="10">10:00 AM</option>
+              </select>
+            </div>
+            <div class="field-row" style="margin:0;">
+              <label class="field-label" for="hydrationEndHour">Quiet after</label>
+              <select id="hydrationEndHour" class="input" style="min-height:46px;">
+                <option value="18">6:00 PM</option>
+                <option value="19">7:00 PM</option>
+                <option value="20" selected>8:00 PM</option>
+                <option value="21">9:00 PM</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="button" id="saveHydrationBtn" class="care-btn-primary">Save Hydration Schedule</button>
+        </section>
+
+        <!-- Closed-App Web Push Notifications -->
+        <section class="panel" style="margin-top:16px;padding:18px;border:1px solid var(--border);border-radius:18px;background:#ffffff;display:grid;gap:12px;">
+          <div>
+            <h2 style="margin:0;font-size:1.12rem;font-weight:800;color:#1a1512;">Closed-App Push Alerts</h2>
+            <p class="hint" id="pushStatusText" style="margin:4px 0 0;">Checking push alert availability...</p>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button type="button" id="enablePushBtn" class="care-link-btn care-link-btn--primary">Enable Push Alerts</button>
+            <button type="button" id="testPushBtn" class="care-link-btn" hidden>Send Test Notification</button>
+            <button type="button" id="disablePushBtn" class="care-link-btn" hidden>Turn Off Push</button>
+          </div>
+
+          <div style="border-top:1px solid var(--border);padding-top:10px;font-size:0.86rem;line-height:1.5;color:#52443a;display:grid;gap:6px;">
+            <strong style="color:#1a1512;">How PWA reminders work on your device</strong>
+            <span><strong>Android &amp; Desktop:</strong> Allow notifications and turn on Push Alerts to receive hydration nudges even when Wellora is closed.</span>
+            <span><strong>iPhone &amp; iPad (iOS 16.4+):</strong> Tap Share in Safari, choose <em>Add to Home Screen</em>, open Wellora from that icon, then enable Push Alerts.</span>
+            <span><strong>While Wellora is open:</strong> A calm banner at the top of the screen will also remind you automatically.</span>
+          </div>
+        </section>
+
         <div class="status-card" id="statusMessage" aria-live="polite"></div>
+      </div>
+
+      <div id="hydrationToastBanner" class="wellora-toast-banner" hidden role="status" aria-live="polite">
+        <div style="min-width:0;">
+          <strong style="display:block;font-size:0.94rem;color:#1a1512;">Time for a sip of water</strong>
+          <span style="font-size:0.84rem;color:#52443a;">A gentle break helps keep your energy steady.</span>
+        </div>
+        <div style="display:flex;gap:6px;flex-shrink:0;">
+          <button type="button" id="bannerLogWaterBtn" class="care-link-btn care-link-btn--primary" style="min-height:38px;padding:6px 10px;font-size:0.82rem;">+1 Glass</button>
+          <button type="button" id="bannerDismissBtn" class="care-link-btn" style="min-height:38px;padding:6px 10px;font-size:0.82rem;">Close</button>
+        </div>
       </div>
 
       <nav class="bottom-nav" aria-label="Primary navigation">
@@ -560,6 +661,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
+  <script src="wellora-care.js"></script>
   <script src="wellora-flow.js"></script>
   <script>
     const supabaseClient = window.createWelloraSupabaseClient();
@@ -776,22 +878,46 @@
           return;
         }
 
+        const cityText = document.getElementById("cityInput").value.trim();
+        const enabledVal = document.getElementById("enabledToggle").checked;
+        const timeVal = document.getElementById("preferredTime").value || "09:00";
+
+        let coords = { city: cityText, latitude: null, longitude: null };
+        if (cityText) {
+          try {
+            coords = await getCoordinatesForCity(cityText);
+          } catch (geoErr) {
+            coords = { city: cityText, latitude: null, longitude: null };
+          }
+        }
+
         const payload = {
           user_id: user.id,
-          enabled: document.getElementById("enabledToggle").checked,
-          preferred_time: document.getElementById("preferredTime").value,
-          city: document.getElementById("cityInput").value
+          enabled: enabledVal,
+          preferred_time: timeVal,
+          city: coords.city,
+          latitude: coords.latitude,
+          longitude: coords.longitude
         };
 
-        const response = await supabaseClient.from("user_reminders").upsert(payload);
-
-        if (response.error) {
-          throw response.error;
+        try {
+          const response = await supabaseClient.from("user_reminders").upsert(payload);
+          if (response.error) {
+            console.warn("Supabase reminder sync notice:", response.error.message);
+          }
+        } catch (dbErr) {
+          console.warn("Supabase reminder sync skipped.");
         }
 
         currentUser = user;
         saveLocalReminderPreferences(payload);
         populateForm(payload);
+        if (enabledVal) {
+          await requestNotificationPermission().catch(function () {});
+        }
+        if (typeof syncPushSubscriptionPreferences === "function") {
+          await syncPushSubscriptionPreferences();
+        }
         setStatus("Reminder settings saved.", "success");
       } catch (error) {
         setStatus(error.message || "We couldn't save your reminder settings right now.", "error");
@@ -856,6 +982,263 @@
       }
     });
 
+    const hydrationEnabledToggle = document.getElementById("hydrationEnabledToggle");
+    const hydrationInterval = document.getElementById("hydrationInterval");
+    const hydrationGoal = document.getElementById("hydrationGoal");
+    const hydrationStartHour = document.getElementById("hydrationStartHour");
+    const hydrationEndHour = document.getElementById("hydrationEndHour");
+    const hydrationCountText = document.getElementById("hydrationCountText");
+    const hydrationPercentText = document.getElementById("hydrationPercentText");
+    const hydrationProgressBar = document.getElementById("hydrationProgressBar");
+    const logWaterBtn = document.getElementById("logWaterBtn");
+    const undoWaterBtn = document.getElementById("undoWaterBtn");
+    const saveHydrationBtn = document.getElementById("saveHydrationBtn");
+    const pushStatusText = document.getElementById("pushStatusText");
+    const enablePushBtn = document.getElementById("enablePushBtn");
+    const testPushBtn = document.getElementById("testPushBtn");
+    const disablePushBtn = document.getElementById("disablePushBtn");
+    const hydrationToastBanner = document.getElementById("hydrationToastBanner");
+    const bannerLogWaterBtn = document.getElementById("bannerLogWaterBtn");
+    const bannerDismissBtn = document.getElementById("bannerDismissBtn");
+
+    let pushConfigState = { configured: false, publicKey: "" };
+    let activePushSubscription = null;
+
+    function urlBase64ToUint8Array(base64String) {
+      const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+      const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+      const rawData = window.atob(base64);
+      const outputArray = new Uint8Array(rawData.length);
+      for (let i = 0; i < rawData.length; ++i) {
+        outputArray[i] = rawData.charCodeAt(i);
+      }
+      return outputArray;
+    }
+
+    function renderHydrationUi() {
+      if (!window.WelloraCare) return;
+      const summary = window.WelloraCare.getHydrationSummary(currentUser);
+      hydrationCountText.textContent = summary.count + " of " + summary.goal + " glasses today";
+      hydrationPercentText.textContent = summary.percent + "%";
+      hydrationProgressBar.style.width = summary.percent + "%";
+      hydrationEnabledToggle.checked = summary.settings.enabled;
+      hydrationInterval.value = String(summary.settings.intervalHours);
+      hydrationGoal.value = String(summary.settings.dailyGoal);
+      hydrationStartHour.value = String(summary.settings.startHour);
+      hydrationEndHour.value = String(summary.settings.endHour);
+      undoWaterBtn.disabled = summary.count <= 0;
+    }
+
+    function checkForegroundHydrationNudge() {
+      if (!window.WelloraCare) return;
+      const settings = window.WelloraCare.getHydrationSettings(currentUser);
+      if (!settings.enabled) return;
+      const now = new Date();
+      const hour = now.getHours();
+      if (hour < settings.startHour || hour > settings.endHour) return;
+      const lastMs = settings.lastNotifiedAt ? Date.parse(settings.lastNotifiedAt) : 0;
+      const gapMs = settings.intervalHours * 60 * 60 * 1000;
+      if (!lastMs || now.getTime() - lastMs >= gapMs) {
+        window.WelloraCare.saveHydrationSettings(currentUser, { lastNotifiedAt: now.toISOString() });
+        hydrationToastBanner.hidden = false;
+      }
+    }
+
+    async function getRootServiceWorkerRegistration() {
+      if (!("serviceWorker" in navigator)) return null;
+      const existing = await navigator.serviceWorker.getRegistration("/");
+      if (existing) return existing;
+      return navigator.serviceWorker.register("/service-worker.js", { scope: "/" });
+    }
+
+    async function refreshPushState() {
+      if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
+        pushStatusText.textContent = "This browser does not support closed-app push notifications. Open-app hydration banners still work.";
+        enablePushBtn.hidden = true;
+        return;
+      }
+
+      try {
+        const res = await fetch("/api/push-config");
+        if (res.ok) {
+          pushConfigState = await res.json();
+        }
+      } catch (e) {
+        pushConfigState = { configured: false, publicKey: "" };
+      }
+
+      if (!pushConfigState.configured) {
+        pushStatusText.textContent = "Closed-app push server keys are not added yet (VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY). Your hydration tracker and open-app reminder banner work right now.";
+        enablePushBtn.disabled = true;
+        testPushBtn.hidden = true;
+        disablePushBtn.hidden = true;
+        return;
+      }
+
+      try {
+        const reg = await getRootServiceWorkerRegistration();
+        activePushSubscription = reg ? await reg.pushManager.getSubscription() : null;
+      } catch (e) {
+        activePushSubscription = null;
+      }
+
+      if (activePushSubscription) {
+        pushStatusText.textContent = "Push alerts are active on this device.";
+        enablePushBtn.textContent = "Sync Push Schedule";
+        enablePushBtn.disabled = false;
+        testPushBtn.hidden = false;
+        disablePushBtn.hidden = false;
+      } else {
+        pushStatusText.textContent = "Push alerts are ready to enable on this device.";
+        enablePushBtn.textContent = "Enable Push Alerts";
+        enablePushBtn.disabled = false;
+        testPushBtn.hidden = true;
+        disablePushBtn.hidden = true;
+      }
+    }
+
+    async function syncPushSubscriptionPreferences() {
+      if (!activePushSubscription || !window.WelloraCare) return;
+      const hydration = window.WelloraCare.getHydrationSettings(currentUser);
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+      try {
+        await fetch("/api/push-subscribe", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            userId: currentUser ? currentUser.id : "guest",
+            timezone: tz,
+            subscription: activePushSubscription.toJSON(),
+            hydration: hydration,
+            movement: {
+              enabled: Boolean(enabledToggle.checked),
+              preferredTime: preferredTimeInput.value || "09:00"
+            }
+          })
+        });
+      } catch (e) {}
+    }
+
+    async function handleEnablePush() {
+      clearStatus();
+      if (!pushConfigState.configured) return;
+      enablePushBtn.disabled = true;
+      try {
+        const perm = await requestNotificationPermission();
+        if (perm !== "granted") {
+          setStatus("Please allow notifications in your browser settings to receive push alerts.", "error");
+          return;
+        }
+        const reg = await getRootServiceWorkerRegistration();
+        if (!reg) {
+          setStatus("Service worker is unavailable in this browser.", "error");
+          return;
+        }
+        if (!activePushSubscription) {
+          activePushSubscription = await reg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlBase64ToUint8Array(pushConfigState.publicKey)
+          });
+        }
+        await syncPushSubscriptionPreferences();
+        await refreshPushState();
+        setStatus("Push alerts are enabled and synced with your schedule.", "success");
+      } catch (err) {
+        setStatus(err.message || "Could not enable push alerts right now.", "error");
+      } finally {
+        enablePushBtn.disabled = false;
+      }
+    }
+
+    async function handleTestPush() {
+      if (!activePushSubscription) return;
+      testPushBtn.disabled = true;
+      try {
+        const res = await fetch("/api/push-test", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ subscription: activePushSubscription.toJSON() })
+        });
+        const data = await res.json();
+        if (data && data.ok) {
+          setStatus("Test notification sent. Check your device notifications.", "success");
+        } else {
+          setStatus(data.message || "Could not deliver the test notification yet.", "error");
+        }
+      } catch (e) {
+        setStatus("Could not reach the push notification endpoint.", "error");
+      } finally {
+        testPushBtn.disabled = false;
+      }
+    }
+
+    async function handleDisablePush() {
+      if (!activePushSubscription) return;
+      disablePushBtn.disabled = true;
+      try {
+        const endpoint = activePushSubscription.endpoint;
+        await fetch("/api/push-subscribe", {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ endpoint: endpoint })
+        });
+        await activePushSubscription.unsubscribe();
+        activePushSubscription = null;
+        await refreshPushState();
+        setStatus("Push alerts turned off for this device.", "success");
+      } catch (e) {
+        setStatus("Could not turn off push alerts right now.", "error");
+      } finally {
+        disablePushBtn.disabled = false;
+      }
+    }
+
+    logWaterBtn.addEventListener("click", function () {
+      window.WelloraCare.logWaterGlass(currentUser, 1);
+      renderHydrationUi();
+      setStatus("Logged 1 glass of water today.", "success");
+    });
+    undoWaterBtn.addEventListener("click", function () {
+      window.WelloraCare.logWaterGlass(currentUser, -1);
+      renderHydrationUi();
+    });
+    bannerLogWaterBtn.addEventListener("click", function () {
+      window.WelloraCare.logWaterGlass(currentUser, 1);
+      renderHydrationUi();
+      hydrationToastBanner.hidden = true;
+      setStatus("Logged 1 glass of water today.", "success");
+    });
+    bannerDismissBtn.addEventListener("click", function () {
+      hydrationToastBanner.hidden = true;
+    });
+    saveHydrationBtn.addEventListener("click", async function () {
+      const saved = window.WelloraCare.saveHydrationSettings(currentUser, {
+        enabled: hydrationEnabledToggle.checked,
+        intervalHours: Number(hydrationInterval.value) || 2,
+        dailyGoal: Number(hydrationGoal.value) || 6,
+        startHour: Number(hydrationStartHour.value) || 8,
+        endHour: Number(hydrationEndHour.value) || 20
+      });
+      renderHydrationUi();
+      if (saved.enabled) {
+        await requestNotificationPermission().catch(function () {});
+      }
+      await syncPushSubscriptionPreferences();
+      setStatus("Hydration schedule saved.", "success");
+    });
+    enablePushBtn.addEventListener("click", handleEnablePush);
+    testPushBtn.addEventListener("click", handleTestPush);
+    disablePushBtn.addEventListener("click", handleDisablePush);
+
+    navigator.serviceWorker && navigator.serviceWorker.addEventListener("message", function (event) {
+      const data = event.data || {};
+      if (data.type === "WELLORA_LOG_WATER" && window.WelloraCare) {
+        window.WelloraCare.logWaterGlass(currentUser, 1);
+        renderHydrationUi();
+        setStatus("Logged 1 glass of water from your notification.", "success");
+      }
+    });
+
     async function init() {
       updatePreview();
       const user = await requireUser();
@@ -864,8 +1247,24 @@
         return;
       }
 
+      if (window.WelloraCare) {
+        window.WelloraCare.applyCalmMode(user);
+        renderHydrationUi();
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get("logWater") === "1") {
+          window.WelloraCare.logWaterGlass(user, 1);
+          renderHydrationUi();
+          setStatus("Logged 1 glass of water today.", "success");
+          try {
+            window.history.replaceState({}, document.title, window.location.pathname);
+          } catch (e) {}
+        }
+        checkForegroundHydrationNudge();
+        window.setInterval(checkForegroundHydrationNudge, 5 * 60 * 1000);
+      }
+
       try {
-        await registerReminderServiceWorker();
+        await getRootServiceWorkerRegistration();
       } catch (error) {
       }
 
@@ -876,26 +1275,13 @@
         populateForm(null);
       }
 
-      try {
-        await sendReminderContextToServiceWorker();
-      } catch (error) {
-      }
-
-      try {
-        const registration = await navigator.serviceWorker.ready;
-
-        if (registration.active) {
-          registration.active.postMessage({ type: "RUN_REMINDER_CHECK" });
-        }
-      } catch (error) {
-      }
-
+      await refreshPushState();
       startForegroundReminderHeartbeat();
     }
 
     init();
   </script>
-    <script src="translations.js"></script>
+  <script src="translations.js"></script>
   <script src="legal-footer.js"></script>
   <script src="wellora-guide.js"></script>
   <script src="/pwa.js"></script>

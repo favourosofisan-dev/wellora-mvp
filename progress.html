@@ -818,6 +818,22 @@
             <div class="activity-list" id="dailyCheckInsList"></div>
           </section>
 
+          <section class="activity-section" id="hydrationSummarySection" aria-labelledby="hydrationSummaryTitle">
+            <div class="section-head">
+              <h2 class="section-title" id="hydrationSummaryTitle">Hydration Today</h2>
+              <a class="link-button" href="reminders.html" style="text-decoration:none;display:inline-flex;align-items:center;">Manage</a>
+            </div>
+            <div class="activity-list" id="hydrationSummaryCard"></div>
+          </section>
+
+          <section class="activity-section" id="poseSessionsSection" aria-labelledby="poseSessionsTitle">
+            <div class="section-head">
+              <h2 class="section-title" id="poseSessionsTitle">AI Camera Sessions</h2>
+              <a class="link-button" href="pose-guide.html" style="text-decoration:none;display:inline-flex;align-items:center;">Open Tracker</a>
+            </div>
+            <div class="activity-list" id="poseSessionsList"></div>
+          </section>
+
           <section class="activity-section" aria-labelledby="recentActivityTitle">
             <div class="section-head">
               <h2 class="section-title" id="recentActivityTitle" data-i18n="recentlyCompleted">Recently completed</h2>
@@ -1490,6 +1506,59 @@
                 }
                 card.appendChild(copy);
                 checkInsList.appendChild(card);
+              });
+            }
+          }
+
+          const hydrationCard = document.getElementById("hydrationSummaryCard");
+          if (hydrationCard && window.WelloraCare.getHydrationSummary) {
+            const hSum = window.WelloraCare.getHydrationSummary(user);
+            hydrationCard.innerHTML = "";
+            const card = document.createElement("article");
+            card.className = "activity-card";
+            const copy = document.createElement("div");
+            copy.className = "activity-copy";
+            const h = document.createElement("h3");
+            h.className = "activity-title";
+            h.textContent = hSum.count + " of " + hSum.goal + " glasses today";
+            const d = document.createElement("p");
+            d.className = "activity-date";
+            d.textContent = hSum.percent + "% of your daily water goal";
+            copy.appendChild(h);
+            copy.appendChild(d);
+            card.appendChild(copy);
+            hydrationCard.appendChild(card);
+          }
+
+          const poseList = document.getElementById("poseSessionsList");
+          if (poseList && window.WelloraCare.listPoseSessions) {
+            const sessions = window.WelloraCare.listPoseSessions(user, 6);
+            poseList.innerHTML = "";
+            if (!sessions.length) {
+              const emptyPose = document.createElement("div");
+              emptyPose.className = "empty-state";
+              emptyPose.innerHTML = "<h3>No camera sessions saved yet</h3><p>Open the 9:16 AI Camera Tracker to practice with on-device posture cues, rep counts, and form scores.</p>";
+              poseList.appendChild(emptyPose);
+            } else {
+              sessions.forEach(function (sess) {
+                const card = document.createElement("article");
+                card.className = "activity-card";
+                const copy = document.createElement("div");
+                copy.className = "activity-copy";
+                const h = document.createElement("h3");
+                h.className = "activity-title";
+                h.textContent = sess.modeLabel + (sess.reps > 0 ? (" · " + sess.reps + " reps") : "");
+                const d = document.createElement("p");
+                d.className = "activity-date";
+                d.textContent = sess.date + (sess.avgScore ? (" · Form score " + sess.avgScore + "/100") : "");
+                const m = document.createElement("p");
+                m.className = "activity-meta";
+                m.textContent = "Duration: " + sess.durationSeconds + "s (numeric summary only—no video stored)";
+                copy.appendChild(h);
+                copy.appendChild(d);
+                copy.appendChild(m);
+                card.appendChild(copy);
+                poseList.appendChild(card);
               });
             }
           }

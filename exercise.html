@@ -1774,6 +1774,19 @@
 
           <p class="translation-note" id="translationNote" aria-live="polite"></p>
 
+          <section class="ai-tip-card" id="exerciseAiTipCard" aria-live="polite" style="margin: 0 0 14px;">
+            <div class="ai-tip-head">
+              <p class="ai-tip-kicker" id="exerciseAiTipKicker">For Your Pathway</p>
+              <button type="button" class="care-link-btn" id="refreshExerciseTipBtn" style="min-height:36px;padding:4px 10px;font-size:0.8rem;">Refresh Tip</button>
+            </div>
+            <p class="ai-tip-body" id="exerciseAiTipText">Preparing a calm, personalized tip for this movement based on your onboarding choices...</p>
+            <p class="ai-tip-meta" id="exerciseAiTipMeta"></p>
+            <div class="ai-tip-actions">
+              <a href="pose-guide.html" class="care-link-btn care-link-btn--primary" id="openPoseTrackerLink">Open AI Camera Tracker</a>
+              <a href="ai-chat.html" class="care-link-btn" id="askExerciseAiLink">Ask Wellora AI</a>
+            </div>
+          </section>
+
           <!-- STEP 1: Set Timer -->
           <div class="wizard-panel" id="step1DurationPanel">
             <article class="section-card duration-picker-card" aria-labelledby="durationPickerHeading">
@@ -2070,6 +2083,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
+  <script src="wellora-care.js"></script>
   <script src="wellora-flow.js"></script>
   <script src="translations.js"></script>
   <script src="legal-footer.js"></script>
@@ -3873,11 +3887,114 @@
         return;
       }
 
+      if (window.WelloraCare) {
+        window.WelloraCare.applyCalmMode(user);
+      }
+
+      const exerciseTipKicker = document.getElementById("exerciseAiTipKicker");
+      const exerciseTipText = document.getElementById("exerciseAiTipText");
+      const exerciseTipMeta = document.getElementById("exerciseAiTipMeta");
+      const refreshExerciseTipBtn = document.getElementById("refreshExerciseTipBtn");
+      const openPoseTrackerLink = document.getElementById("openPoseTrackerLink");
+      const askExerciseAiLink = document.getElementById("askExerciseAiLink");
+      let currentTipExercise = null;
+
+      function inferPoseMode(exercise) {
+        const hay = [
+          exercise && (exercise.title || exercise.name || ""),
+          exercise && (exercise.category || "")
+        ].join(" ").toLowerCase();
+        if (/sit|stand|squat|chair rise|leg/.test(hay)) return "sit_to_stand";
+        if (/side|reach|lean|stretch|waist|torso/.test(hay)) return "side_reaches";
+        if (/arm|shoulder|raise|overhead|upper/.test(hay)) return "arm_raises";
+        return "posture_check";
+      }
+
+      async function loadExerciseAiTip(exercise, forceRefresh) {
+        if (!exercise || !exerciseTipText) return;
+        const exId = String(exercise.id || exercise.title || exercise.name || "exercise");
+        const exTitle = String(exercise.title || exercise.name || "this exercise");
+        const exCategory = String(exercise.category || "");
+        const exDifficulty = String(exercise.difficulty || "");
+        const exDesc = String(exercise.description || "").slice(0, 320);
+
+        if (openPoseTrackerLink) {
+          openPoseTrackerLink.href = "pose-guide.html?mode=" + encodeURIComponent(inferPoseMode(exercise));
+        }
+        if (askExerciseAiLink) {
+          askExerciseAiLink.href = "ai-chat.html?prompt=" + encodeURIComponent("Can you give me safe, simple tips for \"" + exTitle + "\"?");
+        }
+        if (window.WelloraCare && exerciseTipKicker) {
+          const cp = window.WelloraCare.getCareProfile(user);
+          const pw = window.WelloraCare.getPathwayInfo(cp.primaryPathway);
+          exerciseTipKicker.textContent = "For Your " + pw.shortTitle + " Pathway";
+        }
+
+        if (!forceRefresh && window.WelloraCare) {
+          const cached = window.WelloraCare.readCachedTip(user, "exercise", exId);
+          if (cached) {
+            exerciseTipText.textContent = cached.text;
+            if (exerciseTipMeta) {
+              exerciseTipMeta.textContent = cached.live
+                ? "Tailored from your onboarding choices (saved on this device)."
+                : "Helpful pathway guidance (live AI turns on once GEMINI_API_KEY is configured).";
+            }
+            return;
+          }
+        }
+
+        exerciseTipText.textContent = "Personalizing a calm tip for " + exTitle + "...";
+        if (exerciseTipMeta) exerciseTipMeta.textContent = "";
+        if (refreshExerciseTipBtn) refreshExerciseTipBtn.disabled = true;
+
+        try {
+          const res = await fetch("/api/wellora-tip", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              type: "exercise",
+              title: exTitle,
+              category: exCategory,
+              difficulty: exDifficulty,
+              summary: exDesc,
+              careContext: window.WelloraCare ? window.WelloraCare.getAiCareContext(user) : undefined
+            })
+          });
+          const data = await res.json();
+          if (data && data.tip) {
+            exerciseTipText.textContent = data.tip;
+            if (exerciseTipMeta) {
+              exerciseTipMeta.textContent = data.live
+                ? "Tailored from your onboarding choices."
+                : "Helpful pathway guidance (live AI turns on once GEMINI_API_KEY is configured).";
+            }
+            if (window.WelloraCare) {
+              window.WelloraCare.saveCachedTip(user, "exercise", exId, data.tip, data.live);
+            }
+          } else {
+            exerciseTipText.textContent = "Take this movement slowly with sturdy support nearby, breathe evenly, and stop if anything feels uncomfortable.";
+          }
+        } catch (err) {
+          exerciseTipText.textContent = "Take this movement slowly with sturdy support nearby, breathe evenly, and stop if anything feels uncomfortable.";
+          if (exerciseTipMeta) exerciseTipMeta.textContent = "Offline fallback tip.";
+        } finally {
+          if (refreshExerciseTipBtn) refreshExerciseTipBtn.disabled = false;
+        }
+      }
+
+      if (refreshExerciseTipBtn) {
+        refreshExerciseTipBtn.addEventListener("click", function () {
+          if (currentTipExercise) loadExerciseAiTip(currentTipExercise, true);
+        });
+      }
+
       try {
         const exercise = await loadExercise();
+        currentTipExercise = exercise;
         isCompletingExercise = false;
         renderExercise(exercise);
         showApp();
+        loadExerciseAiTip(exercise, false);
       } catch (error) {
         resetTimer(0);
         isCompletingExercise = false;

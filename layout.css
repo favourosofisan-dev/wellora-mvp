@@ -1408,15 +1408,22 @@ body {
 }
 
 /* In-app modal (replaces window.prompt/alert) */
+body.care-modal-open {
+  overflow: hidden !important;
+  touch-action: none;
+}
+
 .care-modal-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 200;
-  background: rgba(26, 21, 18, 0.52);
+  z-index: 400;
+  background: rgba(26, 21, 18, 0.54);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  padding: max(12px, env(safe-area-inset-top, 0px)) 14px max(12px, env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .care-modal-backdrop[hidden] {
@@ -1424,16 +1431,18 @@ body {
 }
 
 .care-modal {
-  width: min(100%, 520px);
-  max-height: min(88dvh, 720px);
-  overflow-y: auto;
+  width: min(100%, 540px);
+  max-height: min(88vh, 88dvh, 760px);
   background: #ffffff;
   border: 1px solid var(--border);
   border-radius: 18px;
-  padding: 20px;
-  box-shadow: 0 22px 54px rgba(26, 21, 18, 0.22);
-  display: grid;
-  gap: 14px;
+  box-shadow: 0 22px 54px rgba(26, 21, 18, 0.24);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 0;
+  padding: 0;
+  gap: 0;
 }
 
 .care-modal-header {
@@ -1441,13 +1450,166 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  flex-shrink: 0;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  background: #ffffff;
 }
 
 .care-modal-header h2 {
   margin: 0;
-  font-size: 1.2rem;
+  font-size: 1.18rem;
   font-weight: 800;
   color: var(--text);
+}
+
+.care-modal-view {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.care-modal-view[hidden] {
+  display: none !important;
+}
+
+.care-modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding: 16px 20px;
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+
+.care-modal-footer {
+  flex-shrink: 0;
+  padding: 12px 20px calc(14px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--border);
+  background: #fcfbf9;
+  display: grid;
+  gap: 8px;
+}
+
+/* Tailored AI Tip Card (used on exercise pages & educational library guides) */
+.ai-tip-card {
+  background: #fcf8f3;
+  border: 1px solid #e6d3c3;
+  border-radius: 16px;
+  padding: 16px;
+  display: grid;
+  gap: 10px;
+}
+
+.ai-tip-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ai-tip-kicker {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+}
+
+.ai-tip-title {
+  margin: 0;
+  font-size: 1.04rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.ai-tip-body {
+  margin: 0;
+  font-size: 0.96rem;
+  line-height: 1.62;
+  color: #3a2f29;
+  white-space: pre-line;
+}
+
+.ai-tip-meta {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.ai-tip-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.care-link-btn {
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 11px;
+  border: 1.5px solid #d7c5b7;
+  background: #ffffff;
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 800;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.care-link-btn:hover,
+.care-link-btn:focus-visible {
+  border-color: var(--accent);
+  background: #fff7f1;
+  outline: none;
+}
+
+.care-link-btn--primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.care-link-btn--primary:hover,
+.care-link-btn--primary:focus-visible {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+/* Inline foreground reminder banner (shown when app is open) */
+.wellora-toast-banner {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(calc(100% - 24px), 520px);
+  z-index: 500;
+  background: #ffffff;
+  border: 1.5px solid var(--accent);
+  border-radius: 14px;
+  padding: 12px 14px;
+  box-shadow: 0 12px 32px rgba(26, 21, 18, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.wellora-toast-banner[hidden] {
+  display: none !important;
 }
 
 .care-btn-primary {

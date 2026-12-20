@@ -89,8 +89,20 @@
     ],
     "reminders.html": [
       {
-        title: "Set gentle reminders",
-        body: "Choose reminder settings that help you return to movement without pressure."
+        title: "Hydration & daily reminders",
+        body: "Track daily glasses of water, set gentle daytime hydration schedules, and turn on Push Alerts for closed-app nudges."
+      }
+    ],
+    "education.html": [
+      {
+        title: "Search & save guides",
+        body: "Filter senior wellness guides by topic, save favorites, listen with Read Aloud, and view tailored pathway notes."
+      }
+    ],
+    "pose-guide.html": [
+      {
+        title: "Private 9:16 camera tracking",
+        body: "Confirm the three privacy checks first. Tracking runs 100% on your device, counts gentle reps, scores form, and never records or uploads video."
       }
     ],
     "reports.html": [

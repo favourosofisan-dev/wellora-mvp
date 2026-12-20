@@ -690,7 +690,7 @@
           ? window.WelloraCare.getAiCareContext(currentAuthUser)
           : undefined;
 
-        const response = await fetch("/.netlify/functions/ask-gemini", {
+        const response = await fetch("/api/ask-gemini", {
           method: "POST",
           headers: {
             "Content-Type": "application/json"
@@ -824,6 +824,16 @@
       if (chatHistory.length) {
         const startersEl = document.getElementById("starterPrompts");
         if (startersEl) startersEl.hidden = true;
+      }
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const prefillPrompt = urlParams.get("prompt");
+      if (prefillPrompt && chatInput) {
+        chatInput.value = prefillPrompt.slice(0, 400);
+        chatInput.focus();
+        try {
+          window.history.replaceState({}, document.title, window.location.pathname);
+        } catch (e) {}
       }
     }
 

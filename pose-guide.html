@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#8d4d2c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Wellora">
+  <title>AI Camera Tracker | Wellora</title>
+  <link rel="apple-touch-icon" href="/image/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/png" href="image/wellora logo.png">
+  <link rel="stylesheet" href="layout.css">
+  <style>
+    :root {
+      --bg: #fbf7f2;
+      --text: #1a1512;
+      --muted: #52443a;
+      --accent: #b44312;
+      --accent-hover: #9a3412;
+      --border: #ebdcd0;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      width: 100%;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .page {
+      width: 100%;
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      padding: calc(env(safe-area-inset-top, 0px) + 10px) 8px 20px;
+    }
+
+    .screen {
+      width: min(100%, 720px);
+      min-height: calc(100dvh - 30px);
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 16px 16px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-copy p {
+      margin: 0;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .topbar-copy h1 {
+      margin: 2px 0 0;
+      font-size: 1.32rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .mode-btn {
+      min-height: 46px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1.5px solid #d9c9bc;
+      background: #fcfbf9;
+      color: var(--text);
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .mode-btn.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .privacy-box {
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: #fcfbf9;
+      padding: 18px 16px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .privacy-box h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .privacy-intro {
+      margin: 0;
+      font-size: 0.94rem;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1.5px solid #dfd0c4;
+      background: #ffffff;
+      cursor: pointer;
+      font-size: 0.94rem;
+      line-height: 1.45;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .check-row input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      margin-top: 2px;
+      accent-color: #b44312;
+      flex-shrink: 0;
+    }
+
+    .studio-wrap {
+      display: grid;
+      gap: 12px;
+    }
+
+    .stage-frame {
+      position: relative;
+      width: min(100%, 420px);
+      aspect-ratio: 9 / 16;
+      max-height: 68dvh;
+      margin: 0 auto;
+      border-radius: 22px;
+      overflow: hidden;
+      background: #1a1512;
+      border: 2px solid #d9c9bc;
+    }
+
+    #poseVideo,
+    #poseCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .is-mirrored {
+      transform: scaleX(-1);
+    }
+
+    .privacy-pill {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 4;
+      background: rgba(26, 21, 18, 0.78);
+      color: #fffaf5;
+      border: 1px solid rgba(255, 250, 245, 0.35);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .status-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      background: rgba(26, 21, 18, 0.72);
+      color: #fffaf5;
+      font-size: 0.98rem;
+      line-height: 1.5;
+      font-weight: 700;
+    }
+
+    .status-overlay[hidden] {
+      display: none !important;
+    }
+
+    .hud-bottom {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
+      z-index: 4;
+      display: grid;
+      gap: 8px;
+    }
+
+    .hud-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .hud-tile {
+      background: rgba(26, 21, 18, 0.76);
+      border: 1px solid rgba(255, 250, 245, 0.25);
+      border-radius: 14px;
+      padding: 8px 12px;
+      color: #fffaf5;
+      text-align: center;
+    }
+
+    .hud-tile span {
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      opacity: 0.85;
+    }
+
+    .hud-tile strong {
+      font-size: 1.48rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hud-cue {
+      background: rgba(255, 250, 245, 0.94);
+      color: #1a1512;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      line-height: 1.38;
+      text-align: center;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .summary-card {
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: #fcfbf9;
+      padding: 20px 16px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .summary-kpis {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .kpi-tile {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: #ffffff;
+      padding: 12px;
+      display: grid;
+      gap: 4px;
+    }
+
+    .kpi-tile span {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .kpi-tile strong {
+      font-size: 1.32rem;
+      color: var(--text);
+      font-weight: 800;
+    }
+
+    .breakdown-row {
+      display: grid;
+      gap: 5px;
+    }
+
+    .breakdown-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .breakdown-track {
+      height: 10px;
+      border-radius: 999px;
+      background: #efe4da;
+      overflow: hidden;
+    }
+
+    .breakdown-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+    }
+
+    .disclaimer-note {
+      margin: 0;
+      font-size: 0.84rem;
+      line-height: 1.48;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <main class="screen">
+      <header class="topbar">
+        <a href="home.html" class="back-btn" aria-label="Back to Home" title="Back to Home">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </a>
+        <div class="topbar-copy">
+          <p>On-Device Studio · 9:16</p>
+          <h1>AI Camera Tracker</h1>
+        </div>
+      </header>
+
+      <!-- Step 1: Privacy & No-Recording Gate -->
+      <section id="privacyGateView" class="privacy-box">
+        <div>
+          <h2>Before You Turn On Your Camera</h2>
+          <p class="privacy-intro">Choose an activity and confirm all three privacy and safety checks. Your camera will never start until you agree and tap Start.</p>
+        </div>
+
+        <div class="mode-grid" role="group" aria-label="Choose tracking mode">
+          <button type="button" class="mode-btn is-active" data-pose-mode="arm_raises" aria-pressed="true">Arm Raises</button>
+          <button type="button" class="mode-btn" data-pose-mode="sit_to_stand" aria-pressed="false">Sit-to-Stand</button>
+          <button type="button" class="mode-btn" data-pose-mode="side_reaches" aria-pressed="false">Side Reaches</button>
+          <button type="button" class="mode-btn" data-pose-mode="posture_check" aria-pressed="false">Posture Check</button>
+        </div>
+
+        <p id="activeModeCue" class="privacy-intro" style="font-weight:700;color:#8d4825;"></p>
+
+        <label class="check-row">
+          <input type="checkbox" id="checkDeviceOnly">
+          <span>I understand the camera runs only on my device and is never recorded or saved.</span>
+        </label>
+
+        <label class="check-row">
+          <input type="checkbox" id="checkNoUpload">
+          <span>I understand no photos, video frames, or body outlines are sent to servers, AI services, or caregivers.</span>
+        </label>
+
+        <label class="check-row">
+          <input type="checkbox" id="checkSafeSpace">
+          <span>I am in a clear, well-lit space with sturdy support nearby and know I can stop anytime.</span>
+        </label>
+
+        <button type="button" id="startCameraBtn" class="care-btn-primary" disabled>Start Camera Preview</button>
+        <p class="disclaimer-note">This tracker gives friendly movement counts and posture cues only. It does not diagnose medical conditions or replace advice from a healthcare professional.</p>
+      </section>
+
+      <!-- Step 2: Live 9:16 Camera Studio -->
+      <section id="liveStudioView" class="studio-wrap" hidden>
+        <div class="stage-frame">
+          <span class="privacy-pill">On-Device Only · Not Recording</span>
+          <video id="poseVideo" playsinline muted autoplay></video>
+          <canvas id="poseCanvas"></canvas>
+          <div id="cameraStatusOverlay" class="status-overlay" hidden>Starting camera...</div>
+
+          <div class="hud-bottom">
+            <div class="hud-metrics">
+              <div class="hud-tile" id="repStatBox">
+                <span>Reps</span>
+                <strong id="liveRepCount">0</strong>
+              </div>
+              <div class="hud-tile">
+                <span>Form Score</span>
+                <strong id="liveFormScore">—</strong>
+              </div>
+            </div>
+            <div id="liveCoachCue" class="hud-cue">Step back gently so your shoulders and hips fit inside the frame.</div>
+          </div>
+        </div>
+
+        <div class="controls-grid">
+          <button type="button" id="resetCountBtn" class="care-link-btn">Reset Count</button>
+          <button type="button" id="toggleSkeletonBtn" class="care-link-btn">Hide Outline</button>
+          <button type="button" id="toggleVoiceBtn" class="care-link-btn">Voice: Off</button>
+          <button type="button" id="flipCameraBtn" class="care-link-btn">Flip Camera</button>
+        </div>
+
+        <button type="button" id="stopSessionBtn" class="care-btn-primary">Stop &amp; Finish</button>
+      </section>
+
+      <!-- Step 3: Numbers-Only Session Summary -->
+      <section id="summaryView" class="summary-card" hidden>
+        <div>
+          <p style="margin:0 0 4px;font-size:0.78rem;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:0.06em;">Session Summary</p>
+          <h2 style="margin:0;font-size:1.3rem;font-weight:800;color:var(--text);">Camera Stopped Safely</h2>
+        </div>
+
+        <div class="summary-kpis">
+          <div class="kpi-tile">
+            <span>Activity</span>
+            <strong id="sumMode">—</strong>
+          </div>
+          <div class="kpi-tile">
+            <span>Duration</span>
+            <strong id="sumDuration">—</strong>
+          </div>
+          <div class="kpi-tile">
+            <span>Total Reps</span>
+            <strong id="sumReps">—</strong>
+          </div>
+          <div class="kpi-tile">
+            <span>Avg Form Score</span>
+            <strong id="sumScore">—</strong>
+          </div>
+        </div>
+
+        <div style="display:grid;gap:10px;border-top:1px solid var(--border);padding-top:12px;">
+          <div class="breakdown-row">
+            <div class="breakdown-head"><span>Range of Motion</span><span id="sumRange">—</span></div>
+            <div class="breakdown-track"><div id="sumRangeBar" class="breakdown-fill"></div></div>
+          </div>
+          <div class="breakdown-row">
+            <div class="breakdown-head"><span>Smooth Pace</span><span id="sumPace">—</span></div>
+            <div class="breakdown-track"><div id="sumPaceBar" class="breakdown-fill"></div></div>
+          </div>
+          <div class="breakdown-row">
+            <div class="breakdown-head"><span>Left / Right Balance</span><span id="sumSymmetry">—</span></div>
+            <div class="breakdown-track"><div id="sumSymmetryBar" class="breakdown-fill"></div></div>
+          </div>
+        </div>
+
+        <p class="disclaimer-note">Only these numeric totals are saved if you choose Save to Progress. No video, photos, or body outlines are ever stored. Scores are encouraging wellness estimates, not medical assessments.</p>
+
+        <button type="button" id="saveSummaryBtn" class="care-btn-primary">Save to Progress</button>
+        <p id="saveStatusMsg" class="disclaimer-note" style="color:var(--accent);font-weight:700;"></p>
+        <button type="button" id="restartSessionBtn" class="care-btn-secondary">Start Another Session</button>
+        <a href="home.html" class="care-link-btn" style="width:100%;">Back to Home</a>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="wellora-care.js"></script>
+  <script type="module" src="/src/pose-tracker.js"></script>
+  <script src="wellora-guide.js"></script>
+</body>
+</html>

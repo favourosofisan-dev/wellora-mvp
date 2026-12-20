@@ -1135,6 +1135,18 @@
           sub: "Daily familiar routine, calm memory & recall activities",
           svg: '<svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-6 6c0 2.1 1.1 3.9 2.7 5L9 18h6l.3-4c1.6-1.1 2.7-2.9 2.7-5a6 6 0 0 0-6-6Z"></path><path d="M9 21h6"></path></svg>'
         },
+        education: {
+          href: "education.html",
+          title: "Educational Library",
+          sub: "Searchable wellness guides with bookmarks & Read Aloud",
+          svg: '<svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>'
+        },
+        pose: {
+          href: "pose-guide.html",
+          title: "AI Camera Tracker",
+          sub: "On-device 9:16 posture guide, rep counter & form score",
+          svg: '<svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>'
+        },
         medications: {
           href: "medications.html",
           title: "Medication Reminders",
@@ -1144,21 +1156,21 @@
         progress: {
           href: "progress.html",
           title: "Activity & Check-In History",
-          sub: "View completed sessions, streaks, and recent check-ins",
+          sub: "Completed sessions, hydration, check-ins & AI scores",
           svg: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"></rect><path d="M8 15v-3"></path><path d="M12 15V8"></path><path d="M16 15v-5"></path></svg>'
         },
         reminders: {
           href: "reminders.html",
-          title: "Daily Movement Reminders",
-          sub: "Gentle weather-aware movement nudges",
+          title: "Hydration & Daily Reminders",
+          sub: "Water glass tracker, schedules & closed-app push alerts",
           svg: '<svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M13.7 21a2 2 0 0 1-3.4 0"></path></svg>'
         }
       };
 
       const orderMap = {
-        general: ["progress", "cognitive", "medications", "reminders"],
-        cognitive: ["cognitive", "medications", "progress", "reminders"],
-        mobility: ["progress", "reminders", "medications", "cognitive"]
+        general: ["education", "reminders", "pose", "progress", "cognitive", "medications"],
+        cognitive: ["cognitive", "education", "medications", "reminders", "progress", "pose"],
+        mobility: ["pose", "reminders", "progress", "education", "medications", "cognitive"]
       };
       const hubOrder = orderMap[profile.primaryPathway] || orderMap.general;
       const hubGrid = document.getElementById("careHubGrid");

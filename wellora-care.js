@@ -6,6 +6,11 @@
   const MEDS_STORAGE_PREFIX = "welloraMedications::";
   const ROUTINE_STORAGE_PREFIX = "welloraCognitiveRoutine::";
   const COGNITIVE_BEST_PREFIX = "welloraCognitiveStats::";
+  const HYDRATION_SETTINGS_PREFIX = "welloraHydrationSettings::";
+  const HYDRATION_LOG_PREFIX = "welloraHydrationLog::";
+  const POSE_SESSIONS_PREFIX = "welloraPoseSessions::";
+  const BOOKMARKS_PREFIX = "welloraLibraryBookmarks::";
+  const TIP_CACHE_PREFIX = "welloraAiTipCache::";
 
   const PATHWAY_DEFINITIONS = {
     general: {
@@ -526,6 +531,166 @@
     return stats;
   }
 
+  // Per-user Hydration Reminders & Daily Glass Tracker
+  function defaultHydrationSettings() {
+    return {
+      enabled: false,
+      intervalHours: 2,
+      startHour: 8,
+      endHour: 20,
+      dailyGoal: 6,
+      lastNotifiedAt: ""
+    };
+  }
+
+  function getHydrationSettings(user) {
+    const uid = getUserId(user);
+    const stored = readJson(HYDRATION_SETTINGS_PREFIX + uid, {});
+    const merged = Object.assign(defaultHydrationSettings(), stored || {});
+    merged.enabled = Boolean(merged.enabled);
+    merged.intervalHours = [1, 2, 3, 4].indexOf(Number(merged.intervalHours)) !== -1 ? Number(merged.intervalHours) : 2;
+    merged.startHour = Math.min(20, Math.max(5, Number(merged.startHour) || 8));
+    merged.endHour = Math.min(23, Math.max(merged.startHour + 1, Number(merged.endHour) || 20));
+    merged.dailyGoal = Math.min(12, Math.max(2, Number(merged.dailyGoal) || 6));
+    return merged;
+  }
+
+  function saveHydrationSettings(user, updates) {
+    const uid = getUserId(user);
+    const next = Object.assign(getHydrationSettings(user), updates || {});
+    writeJson(HYDRATION_SETTINGS_PREFIX + uid, next);
+    return next;
+  }
+
+  function readHydrationLog(user) {
+    const uid = getUserId(user);
+    const raw = readJson(HYDRATION_LOG_PREFIX + uid, {});
+    return raw && typeof raw === "object" ? raw : {};
+  }
+
+  function getTodayHydrationCount(user) {
+    const log = readHydrationLog(user);
+    return Math.max(0, Number(log[getTodayKey()]) || 0);
+  }
+
+  function logWaterGlass(user, delta) {
+    const uid = getUserId(user);
+    const log = readHydrationLog(user);
+    const key = getTodayKey();
+    const step = Number.isFinite(Number(delta)) ? Number(delta) : 1;
+    const nextCount = Math.max(0, Math.min(20, (Number(log[key]) || 0) + step));
+    log[key] = nextCount;
+    writeJson(HYDRATION_LOG_PREFIX + uid, log);
+    return nextCount;
+  }
+
+  function getHydrationSummary(user) {
+    const settings = getHydrationSettings(user);
+    const count = getTodayHydrationCount(user);
+    return {
+      count: count,
+      goal: settings.dailyGoal,
+      percent: Math.min(100, Math.round((count / settings.dailyGoal) * 100)),
+      settings: settings
+    };
+  }
+
+  // Per-user AI Camera Tracker numeric session summaries (NEVER stores video or images)
+  function listPoseSessions(user, limit) {
+    const uid = getUserId(user);
+    const list = readJson(POSE_SESSIONS_PREFIX + uid, []);
+    if (!Array.isArray(list)) {
+      return [];
+    }
+    return list.slice(0, limit || 20);
+  }
+
+  function savePoseSession(user, summary) {
+    const uid = getUserId(user);
+    const list = listPoseSessions(user, 50);
+    const clean = {
+      id: "pose_" + Date.now(),
+      date: getTodayKey(),
+      createdAt: new Date().toISOString(),
+      mode: sanitizeText(summary && summary.mode, 32) || "arm_raises",
+      modeLabel: sanitizeText(summary && summary.modeLabel, 48) || "Arm Raises",
+      reps: Math.max(0, Math.min(500, Math.round(Number(summary && summary.reps) || 0))),
+      avgScore: Math.max(0, Math.min(100, Math.round(Number(summary && summary.avgScore) || 0))),
+      rangeScore: Math.max(0, Math.min(100, Math.round(Number(summary && summary.rangeScore) || 0))),
+      paceScore: Math.max(0, Math.min(100, Math.round(Number(summary && summary.paceScore) || 0))),
+      symmetryScore: Math.max(0, Math.min(100, Math.round(Number(summary && summary.symmetryScore) || 0))),
+      durationSeconds: Math.max(0, Math.min(7200, Math.round(Number(summary && summary.durationSeconds) || 0)))
+    };
+    list.unshift(clean);
+    writeJson(POSE_SESSIONS_PREFIX + uid, list.slice(0, 50));
+    return clean;
+  }
+
+  // Per-user Educational Library Bookmarks
+  function readBookmarkedGuides(user) {
+    const uid = getUserId(user);
+    const list = readJson(BOOKMARKS_PREFIX + uid, []);
+    return Array.isArray(list) ? list.filter(function (id) { return typeof id === "string"; }) : [];
+  }
+
+  function toggleGuideBookmark(user, guideId) {
+    const uid = getUserId(user);
+    const list = readBookmarkedGuides(user);
+    const id = String(guideId || "");
+    const idx = list.indexOf(id);
+    if (idx >= 0) {
+      list.splice(idx, 1);
+    } else if (id) {
+      list.push(id);
+    }
+    writeJson(BOOKMARKS_PREFIX + uid, list);
+    return list;
+  }
+
+  // Per-user Tailored AI Tip Cache (keyed by item + care pathway signature)
+  function getTipCacheSignature(user) {
+    const cp = getCareProfile(user);
+    return [
+      cp.primaryPathway,
+      cp.secondaryInterests.slice().sort().join(","),
+      cp.independenceLevel,
+      cp.supportPreferences.slice().sort().join(","),
+      sanitizeText(cp.supportNote, 60)
+    ].join("|");
+  }
+
+  function readCachedTip(user, itemType, itemId) {
+    const uid = getUserId(user);
+    const all = readJson(TIP_CACHE_PREFIX + uid, {});
+    const key = String(itemType) + "::" + String(itemId) + "::" + getTipCacheSignature(user);
+    const hit = all && all[key];
+    if (!hit || typeof hit.text !== "string") {
+      return null;
+    }
+    // 7-day freshness window
+    const age = Date.now() - (Number(hit.savedAt) || 0);
+    if (age > 7 * 24 * 60 * 60 * 1000) {
+      return null;
+    }
+    return hit;
+  }
+
+  function saveCachedTip(user, itemType, itemId, text, live) {
+    const uid = getUserId(user);
+    const all = readJson(TIP_CACHE_PREFIX + uid, {});
+    const key = String(itemType) + "::" + String(itemId) + "::" + getTipCacheSignature(user);
+    const entries = Object.keys(all);
+    if (entries.length > 60) {
+      entries.slice(0, entries.length - 50).forEach(function (k) { delete all[k]; });
+    }
+    all[key] = {
+      text: String(text || ""),
+      live: Boolean(live),
+      savedAt: Date.now()
+    };
+    writeJson(TIP_CACHE_PREFIX + uid, all);
+  }
+
   window.WelloraCare = {
     CARE_SCHEMA_VERSION: CARE_SCHEMA_VERSION,
     PATHWAY_DEFINITIONS: PATHWAY_DEFINITIONS,
@@ -556,6 +721,17 @@
     readRoutineTicks: readRoutineTicks,
     toggleRoutineTick: toggleRoutineTick,
     readCognitiveStats: readCognitiveStats,
-    incrementCognitiveStat: incrementCognitiveStat
+    incrementCognitiveStat: incrementCognitiveStat,
+    getHydrationSettings: getHydrationSettings,
+    saveHydrationSettings: saveHydrationSettings,
+    getTodayHydrationCount: getTodayHydrationCount,
+    logWaterGlass: logWaterGlass,
+    getHydrationSummary: getHydrationSummary,
+    listPoseSessions: listPoseSessions,
+    savePoseSession: savePoseSession,
+    readBookmarkedGuides: readBookmarkedGuides,
+    toggleGuideBookmark: toggleGuideBookmark,
+    readCachedTip: readCachedTip,
+    saveCachedTip: saveCachedTip
   };
 })();
