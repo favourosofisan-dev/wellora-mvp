@@ -1,4 +1,4 @@
-const CACHE_NAME = "wellora-pwa-v16";
+const CACHE_NAME = "wellora-pwa-v17";
 const APP_SHELL_FILES = [
   "/",
   "/index.html",

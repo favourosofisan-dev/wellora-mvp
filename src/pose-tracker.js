@@ -74,6 +74,7 @@ function formatDuration(seconds) {
 }
 
 function initPoseTracker() {
+  const poseScroll = document.getElementById("poseScroll");
   const gateView = document.getElementById("privacyGateView");
   const liveView = document.getElementById("liveStudioView");
   const summaryView = document.getElementById("summaryView");
@@ -497,6 +498,7 @@ function initPoseTracker() {
     gateView.hidden = true;
     summaryView.hidden = true;
     liveView.hidden = false;
+    if (poseScroll) poseScroll.scrollTop = 0;
     statusBanner.hidden = false;
     statusBanner.textContent = "Requesting camera access...";
     resetCounters();
@@ -593,6 +595,7 @@ function initPoseTracker() {
 
     liveView.hidden = true;
     summaryView.hidden = false;
+    if (poseScroll) poseScroll.scrollTop = 0;
   }
 
   function syncGateButton() {
@@ -640,6 +643,7 @@ function initPoseTracker() {
     summaryView.hidden = true;
     liveView.hidden = true;
     gateView.hidden = false;
+    if (poseScroll) poseScroll.scrollTop = 0;
   });
 
   document.addEventListener("visibilitychange", function () {
