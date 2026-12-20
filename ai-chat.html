@@ -484,6 +484,8 @@
             <span id="welcomeText" data-i18n="aiWelcome">Hello! I'm Wellora AI. I can answer questions about senior wellness, healthy aging, mobility, gentle exercise, nutrition, sleep, fall prevention, hydration, mental wellbeing, and healthy lifestyle habits. I cannot diagnose illnesses or prescribe medications.</span>
           </div>
 
+          <div id="starterPrompts" style="display: grid; gap: 8px;"></div>
+
           <!-- Dynamic messages appear here -->
           <div id="messagesList" style="display: contents;"></div>
         </div>
@@ -564,6 +566,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
+  <script src="wellora-care.js"></script>
   <script src="wellora-flow.js"></script>
   <script src="translations.js"></script>
   <script>
@@ -584,6 +587,7 @@
 
     const historyStorageKey = "wellora_ai_chat_history";
     let chatHistory = [];
+    let currentAuthUser = null;
 
     function redirectToLogin() {
       window.location.href = "login.html";
@@ -663,6 +667,8 @@
 
       chatInput.value = "";
       sendButton.disabled = true;
+      const startersEl = document.getElementById("starterPrompts");
+      if (startersEl) startersEl.hidden = true;
       
       // Append user message UI and history
       appendMessageUI(text, "user");
@@ -680,12 +686,16 @@
       }, requestTimeoutMs);
 
       try {
+        const careContext = window.WelloraCare && currentAuthUser
+          ? window.WelloraCare.getAiCareContext(currentAuthUser)
+          : undefined;
+
         const response = await fetch("/.netlify/functions/ask-gemini", {
           method: "POST",
           headers: {
             "Content-Type": "application/json"
           },
-          body: JSON.stringify({ contents: chatHistory }),
+          body: JSON.stringify({ contents: chatHistory, careContext: careContext }),
           signal: controller.signal
         });
         window.clearTimeout(timeoutId);
@@ -771,6 +781,35 @@
 
       const user = await requireUser();
       if (!user) return;
+      currentAuthUser = user;
+
+      if (window.WelloraCare) {
+        window.WelloraCare.applyCalmMode(user);
+        const cp = window.WelloraCare.getCareProfile(user);
+        const pw = window.WelloraCare.getPathwayInfo(cp.primaryPathway);
+        const welcomeEl = document.getElementById("welcomeText");
+        if (welcomeEl && window.WelloraI18n.getLanguage() === "en") {
+          welcomeEl.textContent = pw.aiIntro;
+        }
+        const startersEl = document.getElementById("starterPrompts");
+        if (startersEl && Array.isArray(pw.aiStarters)) {
+          startersEl.innerHTML = "";
+          pw.aiStarters.forEach(function (text) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "care-btn-secondary";
+            btn.style.textAlign = "left";
+            btn.style.fontSize = "0.9rem";
+            btn.style.minHeight = "44px";
+            btn.textContent = text;
+            btn.addEventListener("click", function () {
+              chatInput.value = text;
+              sendMessage();
+            });
+            startersEl.appendChild(btn);
+          });
+        }
+      }
 
       // Load session history
       const stored = sessionStorage.getItem(historyStorageKey);
@@ -781,6 +820,10 @@
         } catch (e) {
           chatHistory = [];
         }
+      }
+      if (chatHistory.length) {
+        const startersEl = document.getElementById("starterPrompts");
+        if (startersEl) startersEl.hidden = true;
       }
     }
 

@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#8d4d2c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Wellora">
+  <title>Cognitive Wellness Centre | Wellora</title>
+  <link rel="apple-touch-icon" href="/image/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/png" href="image/wellora logo.png">
+  <link rel="stylesheet" href="layout.css">
+  <style>
+    :root {
+      --bg: #fbf7f2;
+      --text: #1a1512;
+      --muted: #52443a;
+      --accent: #b44312;
+      --border: #ebdcd0;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      width: 100%;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .page {
+      width: 100%;
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      padding: calc(env(safe-area-inset-top, 0px) + 10px) 8px 8px;
+    }
+
+    .screen {
+      width: min(100%, 820px);
+      min-height: calc(100dvh - 18px);
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .app-shell {
+      flex: 1;
+      padding: 16px 18px 116px;
+      overflow-y: auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 4px 0 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .topbar-copy {
+      min-width: 0;
+    }
+
+    .topbar-copy p {
+      margin: 0;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .topbar-copy h1 {
+      margin: 2px 0 0;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .section-block {
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-block:last-of-type {
+      border-bottom: 0;
+    }
+
+    .section-block h2 {
+      margin: 0 0 6px;
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .section-intro {
+      margin: 0 0 14px;
+      font-size: 0.94rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .routine-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .routine-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 54px;
+      padding: 10px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: #fcfbf9;
+      cursor: pointer;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .routine-item input {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .routine-item.is-done {
+      background: #faede3;
+      border-color: #b44312;
+    }
+
+    .memory-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .memory-tile {
+      min-height: 76px;
+      border: 1.5px solid #d7c5b7;
+      border-radius: 12px;
+      background: #f6ede6;
+      color: var(--text);
+      font: inherit;
+      font-size: 0.96rem;
+      font-weight: 800;
+      cursor: pointer;
+      padding: 8px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+    }
+
+    .memory-tile.is-open {
+      background: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .memory-tile.is-matched {
+      background: #faede3;
+      border-color: var(--accent);
+      color: var(--accent);
+      cursor: default;
+    }
+
+    .activity-status {
+      margin: 12px 0 0;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--muted);
+      min-height: 22px;
+    }
+
+    .recall-question {
+      margin: 0 0 12px;
+      font-size: 1.04rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.4;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .action-row .care-btn-secondary {
+      width: auto;
+      min-width: 148px;
+    }
+
+    .bottom-nav {
+      position: sticky;
+      bottom: 0;
+      background: rgba(255, 252, 248, 0.98);
+      border-top: 1px solid var(--border);
+      padding: 6px 8px 10px;
+      z-index: 30;
+    }
+
+    .nav-list {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    .nav-button {
+      border: 0;
+      background: transparent;
+      display: grid;
+      justify-items: center;
+      gap: 4px;
+      min-height: 44px;
+      cursor: pointer;
+      color: #000000;
+    }
+
+    .nav-button span:last-child {
+      color: #000000 !important;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    @media (max-width: 767px) {
+      .page { padding: 0; }
+      .screen {
+        width: 100%;
+        min-height: 100dvh;
+        border: 0;
+        border-radius: 0;
+      }
+      .memory-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="screen" aria-label="Cognitive Wellness Centre">
+      <div class="app-shell">
+        <header class="topbar site-header">
+          <button class="icon-button icon-button--back" type="button" id="backButton" aria-label="Go back">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M19 12H5"></path>
+              <path d="m12 19-7-7 7-7"></path>
+            </svg>
+          </button>
+          <div class="topbar-copy">
+            <p>Cognitive Wellness</p>
+            <h1>Cognitive Wellness Centre</h1>
+          </div>
+        </header>
+
+        <p class="care-notice">
+          These activities are designed for calm everyday engagement, familiar routines, and gentle mental exercise. They are not medical tests or dementia treatments.
+        </p>
+
+        <section class="section-block" aria-labelledby="routineHeading">
+          <h2 id="routineHeading">Daily Familiar Routine</h2>
+          <p class="section-intro" id="routineStatus">Check off each simple step at your own pace today.</p>
+          <div class="routine-list" id="routineList"></div>
+        </section>
+
+        <section class="section-block" aria-labelledby="matchHeading">
+          <h2 id="matchHeading">Calm Memory Card Match</h2>
+          <p class="section-intro">Tap two cards at a time to find matching everyday words. Take your time — there is no timer.</p>
+          <div class="memory-grid" id="memoryGrid" aria-label="Memory matching board"></div>
+          <p class="activity-status" id="matchStatus" aria-live="polite"></p>
+          <div class="action-row">
+            <button class="care-btn-secondary" type="button" id="resetMatchBtn">Start a New Board</button>
+          </div>
+        </section>
+
+        <section class="section-block" aria-labelledby="recallHeading">
+          <h2 id="recallHeading">Everyday Word &amp; Category Recall</h2>
+          <p class="section-intro">A gentle thinking prompt to enjoy anytime.</p>
+          <p class="recall-question" id="recallQuestion"></p>
+          <div class="care-option-list" id="recallOptions"></div>
+          <p class="activity-status" id="recallStatus" aria-live="polite"></p>
+          <div class="action-row">
+            <button class="care-btn-secondary" type="button" id="nextRecallBtn">Next Prompt</button>
+          </div>
+        </section>
+
+        <section class="section-block" aria-labelledby="libraryLinkHeading">
+          <h2 id="libraryLinkHeading">Guided Movement &amp; Focus</h2>
+          <p class="section-intro">Explore Wellora's guided video and step-by-step exercises for cognitive function.</p>
+          <button class="care-btn-primary" type="button" id="openCognitiveCategoryBtn">Open Cognitive Function Exercises</button>
+        </section>
+      </div>
+
+      <nav class="bottom-nav" aria-label="Primary navigation">
+        <div class="nav-list">
+          <button class="nav-button" type="button" id="homeButton" aria-label="Home">
+            <span class="nav-pill">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                <polyline points="9 22 9 12 15 12 15 22"></polyline>
+              </svg>
+            </span>
+            <span>Home</span>
+          </button>
+          <button class="nav-button" type="button" id="progressButton" aria-label="Progress">
+            <span class="nav-pill">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="4"></rect>
+                <path d="M8 15v-3"></path>
+                <path d="M12 15V8"></path>
+                <path d="M16 15v-5"></path>
+              </svg>
+            </span>
+            <span>Progress</span>
+          </button>
+          <button class="nav-button" type="button" id="navProfileButton" aria-label="Profile">
+            <span class="nav-pill">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+              </svg>
+            </span>
+            <span>Profile</span>
+          </button>
+          <button class="nav-button" type="button" id="navGuideButton" aria-label="Guide">
+            <span class="nav-pill">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M9.5 9.5a2.5 2.5 0 0 1 4.9.7c0 1.7-2.4 2.3-2.4 3.3"></path>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+              </svg>
+            </span>
+            <span>Guide</span>
+          </button>
+          <button class="nav-button" type="button" id="navAiButton" aria-label="Wellora AI">
+            <span class="nav-pill">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                <path d="M8 9h8"></path>
+                <path d="M8 13h5"></path>
+              </svg>
+            </span>
+            <span>Wellora AI</span>
+          </button>
+        </div>
+      </nav>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="wellora-care.js"></script>
+  <script src="wellora-flow.js"></script>
+  <script src="translations.js"></script>
+  <script>
+    const supabaseClient = window.createWelloraSupabaseClient();
+    const care = window.WelloraCare;
+    let currentUser = null;
+
+    const routineSteps = [
+      { id: "water", label: "Drink a glass of fresh water" },
+      { id: "day_check", label: "Look at today's day and weather" },
+      { id: "stretch", label: "Take 2 minutes for gentle breathing or stretching" },
+      { id: "memory", label: "Enjoy one calm memory or word activity" },
+      { id: "connect", label: "Say hello to a family member, friend, or neighbour" }
+    ];
+
+    const matchWords = ["Sun", "Tea", "Book", "Leaf", "Song", "Home"];
+    let deck = [];
+    let flippedIndexes = [];
+    let matchedCount = 0;
+    let lockBoard = false;
+
+    const recallPrompts = [
+      {
+        q: "Which of these is typically kept in a kitchen?",
+        options: ["Teapot", "Pillow", "Umbrella", "Garden hose"],
+        answer: "Teapot"
+      },
+      {
+        q: "Which season usually brings the warmest sunny afternoons?",
+        options: ["Summer", "Winter", "Late Autumn", "January"],
+        answer: "Summer"
+      },
+      {
+        q: "Which item helps you stay dry on a rainy walk?",
+        options: ["Umbrella", "Slippers", "Hairbrush", "Plate"],
+        answer: "Umbrella"
+      },
+      {
+        q: "Which of these is a fruit?",
+        options: ["Apple", "Carrot", "Potato", "Onion"],
+        answer: "Apple"
+      },
+      {
+        q: "What is commonly used to check the time of day?",
+        options: ["Clock", "Spoon", "Towel", "Comb"],
+        answer: "Clock"
+      }
+    ];
+    let recallIndex = 0;
+
+    function renderRoutine() {
+      const doneList = care.readRoutineTicks(currentUser);
+      const container = document.getElementById("routineList");
+      const statusEl = document.getElementById("routineStatus");
+      container.innerHTML = "";
+      routineSteps.forEach(function (step) {
+        const isDone = doneList.indexOf(step.id) !== -1;
+        const label = document.createElement("label");
+        label.className = "routine-item" + (isDone ? " is-done" : "");
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = isDone;
+        cb.addEventListener("change", function () {
+          care.toggleRoutineTick(currentUser, step.id);
+          renderRoutine();
+        });
+        const text = document.createElement("span");
+        text.textContent = step.label;
+        label.appendChild(cb);
+        label.appendChild(text);
+        container.appendChild(label);
+      });
+      statusEl.textContent = doneList.length + " of " + routineSteps.length + " routine steps checked today.";
+    }
+
+    function shuffle(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = copy[i];
+        copy[i] = copy[j];
+        copy[j] = tmp;
+      }
+      return copy;
+    }
+
+    function startMemoryBoard() {
+      deck = shuffle(matchWords.concat(matchWords)).map(function (word, idx) {
+        return { id: idx, word: word, matched: false };
+      });
+      flippedIndexes = [];
+      matchedCount = 0;
+      lockBoard = false;
+      document.getElementById("matchStatus").textContent = "Find the 6 matching word pairs at your own pace.";
+      renderMemoryBoard();
+    }
+
+    function renderMemoryBoard() {
+      const grid = document.getElementById("memoryGrid");
+      grid.innerHTML = "";
+      deck.forEach(function (card, idx) {
+        const isOpen = flippedIndexes.indexOf(idx) !== -1;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "memory-tile" + (card.matched ? " is-matched" : (isOpen ? " is-open" : ""));
+        btn.textContent = (card.matched || isOpen) ? card.word : "Tap";
+        btn.setAttribute("aria-label", (card.matched || isOpen) ? card.word : "Hidden card " + (idx + 1));
+        btn.disabled = card.matched;
+        btn.addEventListener("click", function () {
+          if (lockBoard || card.matched || flippedIndexes.indexOf(idx) !== -1) return;
+          flippedIndexes.push(idx);
+          renderMemoryBoard();
+          if (flippedIndexes.length === 2) {
+            const first = deck[flippedIndexes[0]];
+            const second = deck[flippedIndexes[1]];
+            if (first.word === second.word) {
+              first.matched = true;
+              second.matched = true;
+              matchedCount += 1;
+              flippedIndexes = [];
+              if (matchedCount === matchWords.length) {
+                care.incrementCognitiveStat(currentUser, "matchSessions");
+                document.getElementById("matchStatus").textContent = "Lovely work! You matched all 6 pairs.";
+              } else {
+                document.getElementById("matchStatus").textContent = "Nice match! " + (matchWords.length - matchedCount) + " pairs left.";
+              }
+              renderMemoryBoard();
+            } else {
+              lockBoard = true;
+              document.getElementById("matchStatus").textContent = "Good try — those two are different. Take another look.";
+              window.setTimeout(function () {
+                flippedIndexes = [];
+                lockBoard = false;
+                renderMemoryBoard();
+              }, 900);
+            }
+          }
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderRecallPrompt() {
+      const prompt = recallPrompts[recallIndex % recallPrompts.length];
+      document.getElementById("recallQuestion").textContent = prompt.q;
+      document.getElementById("recallStatus").textContent = "";
+      const optionsEl = document.getElementById("recallOptions");
+      optionsEl.innerHTML = "";
+      prompt.options.forEach(function (opt) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "care-option-btn";
+        const span = document.createElement("span");
+        span.className = "care-option-title";
+        span.textContent = opt;
+        btn.appendChild(span);
+        btn.addEventListener("click", function () {
+          optionsEl.querySelectorAll(".care-option-btn").forEach(function (b) {
+            b.classList.remove("is-selected");
+            b.setAttribute("aria-pressed", "false");
+          });
+          btn.classList.add("is-selected");
+          btn.setAttribute("aria-pressed", "true");
+          if (opt === prompt.answer) {
+            care.incrementCognitiveStat(currentUser, "recallSessions");
+            document.getElementById("recallStatus").textContent = "That's right — " + prompt.answer + ". Great job!";
+          } else {
+            document.getElementById("recallStatus").textContent = "Good try. Another helpful answer here is " + prompt.answer + ".";
+          }
+        });
+        optionsEl.appendChild(btn);
+      });
+    }
+
+    function attachNav() {
+      document.getElementById("backButton").addEventListener("click", function () {
+        window.history.length > 1 ? window.history.back() : window.location.href = "home.html";
+      });
+      document.getElementById("homeButton").addEventListener("click", function () { window.location.href = "home.html"; });
+      document.getElementById("progressButton").addEventListener("click", function () { window.location.href = "progress.html"; });
+      document.getElementById("navProfileButton").addEventListener("click", function () { window.location.href = "profile.html"; });
+      document.getElementById("navAiButton").addEventListener("click", function () { window.location.href = "ai-chat.html"; });
+      document.getElementById("resetMatchBtn").addEventListener("click", startMemoryBoard);
+      document.getElementById("nextRecallBtn").addEventListener("click", function () {
+        recallIndex = (recallIndex + 1) % recallPrompts.length;
+        renderRecallPrompt();
+      });
+      document.getElementById("openCognitiveCategoryBtn").addEventListener("click", function () {
+        window.location.href = "category.html?category=" + encodeURIComponent("Cognitive Function");
+      });
+    }
+
+    async function init() {
+      attachNav();
+      const { data, error } = await supabaseClient.auth.getUser();
+      if (error || !data || !data.user) {
+        window.location.href = "login.html";
+        return;
+      }
+      currentUser = data.user;
+      care.applyCalmMode(currentUser);
+      renderRoutine();
+      startMemoryBoard();
+      renderRecallPrompt();
+    }
+
+    init();
+  </script>
+  <script src="legal-footer.js"></script>
+  <script src="wellora-guide.js"></script>
+  <script src="/pwa.js"></script>
+</body>
+</html>

@@ -20,6 +20,8 @@ const pages = [
   "profile.html",
   "reminders.html",
   "reports.html",
+  "cognitive.html",
+  "medications.html",
   "ai-chat.html",
   "privacy.html",
   "terms.html",

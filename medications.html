@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#8d4d2c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Wellora">
+  <title>Medication Reminders | Wellora</title>
+  <link rel="apple-touch-icon" href="/image/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/png" href="image/wellora logo.png">
+  <link rel="stylesheet" href="layout.css">
+  <style>
+    :root {
+      --bg: #fbf7f2;
+      --text: #1a1512;
+      --muted: #52443a;
+      --accent: #b44312;
+      --border: #ebdcd0;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      width: 100%;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .page {
+      width: 100%;
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      padding: calc(env(safe-area-inset-top, 0px) + 10px) 8px 8px;
+    }
+
+    .screen {
+      width: min(100%, 820px);
+      min-height: calc(100dvh - 18px);
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .app-shell {
+      flex: 1;
+      padding: 16px 18px 116px;
+      overflow-y: auto;
+      display: grid;
+      gap: 16px;
+      align-content: start;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 4px 0 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-copy p {
+      margin: 0;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .topbar-copy h1 {
+      margin: 2px 0 0;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .med-form {
+      display: grid;
+      gap: 10px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      background: #fcfbf9;
+    }
+
+    .med-form h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .med-field {
+      display: grid;
+      gap: 5px;
+    }
+
+    .med-field label {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .med-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .med-row {
+      display: grid;
+      gap: 10px;
+      padding: 13px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      background: #ffffff;
+    }
+
+    .med-row.is-taken {
+      background: #faede3;
+      border-color: #b44312;
+    }
+
+    .med-row-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .med-title {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .med-meta {
+      margin: 3px 0 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .med-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .med-btn {
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1.5px solid #d7c5b7;
+      background: #fcfbf9;
+      color: var(--text);
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .med-btn--primary {
+      border-color: #b44312;
+      background: #b44312;
+      color: #ffffff;
+    }
+
+    .med-empty {
+      padding: 18px 14px;
+      border: 1px dashed #d7c5b7;
+      border-radius: 14px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.94rem;
+      font-weight: 600;
+    }
+
+    .bottom-nav {
+      position: sticky;
+      bottom: 0;
+      background: rgba(255, 252, 248, 0.98);
+      border-top: 1px solid var(--border);
+      padding: 6px 8px 10px;
+      z-index: 30;
+    }
+
+    .nav-list {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    .nav-button {
+      border: 0;
+      background: transparent;
+      display: grid;
+      justify-items: center;
+      gap: 4px;
+      min-height: 44px;
+      cursor: pointer;
+      color: #000000;
+    }
+
+    .nav-button span:last-child {
+      color: #000000 !important;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    @media (max-width: 767px) {
+      .page { padding: 0; }
+      .screen {
+        width: 100%;
+        min-height: 100dvh;
+        border: 0;
+        border-radius: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="screen" aria-label="Medication reminders">
+      <div class="app-shell">
+        <header class="topbar site-header">
+          <button class="icon-button icon-button--back" type="button" id="backButton" aria-label="Go back">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M19 12H5"></path>
+              <path d="m12 19-7-7 7-7"></path>
+            </svg>
+          </button>
+          <div class="topbar-copy">
+            <p>Personal Aid</p>
+            <h1>Medication Reminders</h1>
+          </div>
+        </header>
+
+        <p class="care-notice">
+          This list is a personal reminder aid stored only on this device for your account. It is not shared with Wellora AI. Always follow your doctor's or pharmacist's instructions — Wellora never prescribes or changes medications.
+        </p>
+
+        <form class="med-form" id="medForm">
+          <h2 id="medFormTitle">Add a reminder</h2>
+          <input type="hidden" id="medIdInput">
+          <div class="med-field">
+            <label for="medLabelInput">Reminder label</label>
+            <input class="care-text-input" type="text" id="medLabelInput" maxlength="80" placeholder="For example: Morning tablets or Vitamin D" required>
+          </div>
+          <div class="med-field">
+            <label for="medTimeInput">Preferred time</label>
+            <input class="care-text-input" type="time" id="medTimeInput" value="09:00">
+          </div>
+          <div class="med-field">
+            <label for="medNoteInput">Helpful note (optional)</label>
+            <input class="care-text-input" type="text" id="medNoteInput" maxlength="140" placeholder="For example: Take with breakfast">
+          </div>
+          <p class="care-error" id="medError" role="alert" hidden></p>
+          <div class="med-actions">
+            <button class="care-btn-primary" type="submit" id="medSaveBtn" style="flex: 1;">Save Reminder</button>
+            <button class="med-btn" type="button" id="medCancelEditBtn" hidden>Cancel Edit</button>
+          </div>
+        </form>
+
+        <section aria-labelledby="todayMedsHeading">
+          <h2 id="todayMedsHeading" class="hub-section-heading" style="margin-top: 4px;">Today's Schedule</h2>
+          <div class="med-list" id="medList"></div>
+        </section>
+
+        <button class="care-btn-secondary" type="button" id="openMovementRemindersBtn">Open Daily Movement Reminders</button>
+      </div>
+
+      <nav class="bottom-nav" aria-label="Primary navigation">
+        <div class="nav-list">
+          <button class="nav-button" type="button" id="homeButton" aria-label="Home">
+            <span class="nav-pill">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                <polyline points="9 22 9 12 15 12 15 22"></polyline>
+              </svg>
+            </span>
+            <span>Home</span>
+          </button>
+          <button class="nav-button" type="button" id="progressButton" aria-label="Progress">
+            <span class="nav-pill">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="4"></rect>
+                <path d="M8 15v-3"></path>
+                <path d="M12 15V8"></path>
+                <path d="M16 15v-5"></path>
+              </svg>
+            </span>
+            <span>Progress</span>
+          </button>
+          <button class="nav-button" type="button" id="navProfileButton" aria-label="Profile">
+            <span class="nav-pill">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+              </svg>
+            </span>
+            <span>Profile</span>
+          </button>
+          <button class="nav-button" type="button" id="navGuideButton" aria-label="Guide">
+            <span class="nav-pill">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M9.5 9.5a2.5 2.5 0 0 1 4.9.7c0 1.7-2.4 2.3-2.4 3.3"></path>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+              </svg>
+            </span>
+            <span>Guide</span>
+          </button>
+          <button class="nav-button" type="button" id="navAiButton" aria-label="Wellora AI">
+            <span class="nav-pill">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                <path d="M8 9h8"></path>
+                <path d="M8 13h5"></path>
+              </svg>
+            </span>
+            <span>Wellora AI</span>
+          </button>
+        </div>
+      </nav>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="wellora-care.js"></script>
+  <script src="wellora-flow.js"></script>
+  <script src="translations.js"></script>
+  <script>
+    const supabaseClient = window.createWelloraSupabaseClient();
+    const care = window.WelloraCare;
+    let currentUser = null;
+
+    const medForm = document.getElementById("medForm");
+    const medFormTitle = document.getElementById("medFormTitle");
+    const medIdInput = document.getElementById("medIdInput");
+    const medLabelInput = document.getElementById("medLabelInput");
+    const medTimeInput = document.getElementById("medTimeInput");
+    const medNoteInput = document.getElementById("medNoteInput");
+    const medCancelEditBtn = document.getElementById("medCancelEditBtn");
+    const medError = document.getElementById("medError");
+    const medList = document.getElementById("medList");
+
+    function formatTime(val) {
+      if (!val) return "9:00 AM";
+      const parts = String(val).split(":");
+      const h = Number(parts[0]);
+      const m = Number(parts[1] || 0);
+      if (!Number.isFinite(h) || !Number.isFinite(m)) return val;
+      const period = h >= 12 ? "PM" : "AM";
+      const displayHour = h % 12 || 12;
+      return displayHour + ":" + String(m).padStart(2, "0") + " " + period;
+    }
+
+    function resetForm() {
+      medIdInput.value = "";
+      medLabelInput.value = "";
+      medTimeInput.value = "09:00";
+      medNoteInput.value = "";
+      medFormTitle.textContent = "Add a reminder";
+      medCancelEditBtn.hidden = true;
+      medError.hidden = true;
+    }
+
+    function renderMeds() {
+      const meds = care.readMedications(currentUser);
+      const today = care.getTodayKey();
+      medList.innerHTML = "";
+
+      if (!meds.length) {
+        const empty = document.createElement("div");
+        empty.className = "med-empty";
+        empty.textContent = "No medication reminders added yet. Use the form above whenever you would like to add one.";
+        medList.appendChild(empty);
+        return;
+      }
+
+      meds.forEach(function (med) {
+        const takenToday = Array.isArray(med.takenDates) && med.takenDates.indexOf(today) !== -1;
+        const row = document.createElement("article");
+        row.className = "med-row" + (takenToday ? " is-taken" : "");
+
+        const top = document.createElement("div");
+        top.className = "med-row-top";
+
+        const copy = document.createElement("div");
+        const title = document.createElement("h3");
+        title.className = "med-title";
+        title.textContent = med.label;
+        const meta = document.createElement("p");
+        meta.className = "med-meta tabular-nums";
+        meta.textContent = formatTime(med.timeLabel) + (med.note ? " · " + med.note : "") + (takenToday ? " · Taken today" : "");
+        copy.appendChild(title);
+        copy.appendChild(meta);
+        top.appendChild(copy);
+        row.appendChild(top);
+
+        const actions = document.createElement("div");
+        actions.className = "med-actions";
+
+        const takeBtn = document.createElement("button");
+        takeBtn.type = "button";
+        takeBtn.className = "med-btn" + (takenToday ? "" : " med-btn--primary");
+        takeBtn.textContent = takenToday ? "Undo Taken" : "Mark Taken Today";
+        takeBtn.addEventListener("click", function () {
+          care.toggleMedicationTakenToday(currentUser, med.id);
+          renderMeds();
+        });
+
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "med-btn";
+        editBtn.textContent = "Edit";
+        editBtn.addEventListener("click", function () {
+          medIdInput.value = med.id;
+          medLabelInput.value = med.label;
+          medTimeInput.value = med.timeLabel || "09:00";
+          medNoteInput.value = med.note || "";
+          medFormTitle.textContent = "Edit reminder";
+          medCancelEditBtn.hidden = false;
+          medLabelInput.focus();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.className = "med-btn";
+        removeBtn.textContent = "Remove";
+        removeBtn.addEventListener("click", function () {
+          care.deleteMedication(currentUser, med.id);
+          if (medIdInput.value === med.id) resetForm();
+          renderMeds();
+        });
+
+        actions.appendChild(takeBtn);
+        actions.appendChild(editBtn);
+        actions.appendChild(removeBtn);
+        row.appendChild(actions);
+        medList.appendChild(row);
+      });
+    }
+
+    medForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      const label = medLabelInput.value.trim();
+      if (!label) {
+        medError.textContent = "Please enter a short reminder label.";
+        medError.hidden = false;
+        medLabelInput.focus();
+        return;
+      }
+      care.upsertMedication(currentUser, {
+        id: medIdInput.value || undefined,
+        label: label,
+        timeLabel: medTimeInput.value || "09:00",
+        note: medNoteInput.value.trim()
+      });
+      resetForm();
+      renderMeds();
+    });
+
+    medCancelEditBtn.addEventListener("click", resetForm);
+
+    function attachNav() {
+      document.getElementById("backButton").addEventListener("click", function () {
+        window.history.length > 1 ? window.history.back() : window.location.href = "home.html";
+      });
+      document.getElementById("homeButton").addEventListener("click", function () { window.location.href = "home.html"; });
+      document.getElementById("progressButton").addEventListener("click", function () { window.location.href = "progress.html"; });
+      document.getElementById("navProfileButton").addEventListener("click", function () { window.location.href = "profile.html"; });
+      document.getElementById("navAiButton").addEventListener("click", function () { window.location.href = "ai-chat.html"; });
+      document.getElementById("openMovementRemindersBtn").addEventListener("click", function () { window.location.href = "reminders.html"; });
+    }
+
+    async function init() {
+      attachNav();
+      const { data, error } = await supabaseClient.auth.getUser();
+      if (error || !data || !data.user) {
+        window.location.href = "login.html";
+        return;
+      }
+      currentUser = data.user;
+      care.applyCalmMode(currentUser);
+      renderMeds();
+    }
+
+    init();
+  </script>
+  <script src="legal-footer.js"></script>
+  <script src="wellora-guide.js"></script>
+  <script src="/pwa.js"></script>
+</body>
+</html>

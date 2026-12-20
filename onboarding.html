@@ -14,15 +14,11 @@
   <link rel="stylesheet" href="layout.css">
   <style>
     :root {
-      --bg: #fbf7f2;
-      --surface: #fffaf5;
-      --surface-soft: #ffffff;
-      --text: #282220;
-      --muted: #7f6d63;
-      --border: #eadfd5;
-      --accent: #8d4825;
-      --accent-soft: #f4ebe4;
-      --shadow: 0 18px 40px rgba(118, 77, 48, 0.12);
+      --bg: #fcfbf9;
+      --text: #1a1512;
+      --muted: #52443a;
+      --border: #ebdcd0;
+      --accent: #b44312;
     }
 
     * {
@@ -36,63 +32,45 @@
       min-height: 100%;
       overflow-x: hidden;
       font-family: Arial, Helvetica, sans-serif;
-      background:
-        radial-gradient(circle at 100% 24%, rgba(255, 126, 85, 0.2), transparent 10%),
-        linear-gradient(180deg, #fdfaf6 0%, var(--bg) 100%);
+      background: var(--bg);
       color: var(--text);
-    }
-
-    body {
-      min-height: 100vh;
     }
 
     .page {
       width: 100%;
-      max-width: 100%;
-      min-height: 100vh;
-      padding: calc(env(safe-area-inset-top, 0px) + 18px) 14px 28px;
+      min-height: 100dvh;
       display: flex;
       justify-content: center;
-      overflow-x: hidden;
+      padding: calc(env(safe-area-inset-top, 0px) + 12px) 12px calc(env(safe-area-inset-bottom, 0px) + 28px);
+      background: var(--bg);
     }
 
     .screen {
-      width: min(100%, 430px);
+      width: min(100%, 720px);
+      min-height: calc(100dvh - 40px);
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 18px;
+      padding: 18px 24px 30px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 20px;
     }
 
     .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 1rem;
-      font-weight: 700;
-      color: var(--accent);
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      padding: 8px 0 14px;
-      background: linear-gradient(180deg, rgba(253, 250, 246, 0.98) 0%, rgba(253, 250, 246, 0.92) 100%);
-      backdrop-filter: blur(8px);
+      gap: 10px;
+      padding: 4px 0 10px;
+      border-bottom: 1px solid var(--border);
     }
 
     .topbar-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       min-width: 0;
-      max-width: 100%;
-    }
-
-    .topbar-button {
-      border: 0;
-      background: transparent;
-      color: inherit;
-      font: inherit;
-      cursor: pointer;
-      padding: 6px 0;
     }
 
     .language-control {
@@ -113,89 +91,130 @@
       padding-left: 2px;
     }
 
-    .language-control::after {
-      content: "";
-      position: absolute;
-      right: 9px;
-      bottom: 14px;
-      width: 6px;
-      height: 6px;
-      border-right: 2px solid var(--accent);
-      border-bottom: 2px solid var(--accent);
-      transform: rotate(45deg);
-      pointer-events: none;
-    }
-
     .language-control select {
       width: 100%;
       max-width: 108px;
       min-height: 36px;
       border-radius: 11px;
-      border: 1px solid rgba(141, 72, 37, 0.18);
-      background: linear-gradient(180deg, rgba(255, 252, 248, 0.98), rgba(247, 238, 229, 0.96));
+      border: 1px solid rgba(141, 72, 37, 0.22);
+      background: #fffaf6;
       color: var(--text);
-      box-shadow: 0 2px 8px rgba(116, 89, 71, 0.06);
       font: inherit;
       font-size: 0.8rem;
       font-weight: 800;
       padding: 5px 22px 5px 9px;
       appearance: none;
       cursor: pointer;
-      text-overflow: ellipsis;
+    }
+
+    .progress-wrap {
+      display: grid;
+      gap: 8px;
+    }
+
+    .progress-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .progress-meta span:first-child {
+      color: var(--accent);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #efe5dc;
       overflow: hidden;
-      white-space: nowrap;
     }
 
-    .language-control select:hover,
-    .language-control select:focus-visible {
-      border-color: rgba(141, 72, 37, 0.36);
-      box-shadow: 0 10px 20px rgba(116, 89, 71, 0.12), 0 0 0 4px rgba(141, 72, 37, 0.08);
-      outline: 0;
+    .progress-fill {
+      height: 100%;
+      width: 16.67%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.2s ease;
     }
 
-    .language-control option {
-      background: #fffaf6;
-      color: #2b2522;
-      font-weight: 700;
+    .step-panel {
+      display: grid;
+      gap: 16px;
+      flex: 1;
+      align-content: start;
+      padding-top: 4px;
     }
 
-    .translation-note,
-    .consent-error {
+    .step-panel[hidden] {
+      display: none !important;
+    }
+
+    .step-eyebrow {
       margin: 0;
-      padding: 12px 14px;
-      border-radius: 8px;
-      font-size: 0.92rem;
-      line-height: 1.5;
-      font-weight: 700;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
     }
 
-    .translation-note {
-      display: none;
-      background: rgba(255, 247, 228, 0.96);
-      border: 1px solid rgba(237, 196, 122, 0.8);
-      color: #6d4f35;
+    .step-title {
+      margin: 0;
+      font-size: clamp(1.48rem, 4.5vw, 1.95rem);
+      line-height: 1.18;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.025em;
     }
 
-    .translation-note.is-visible {
-      display: block;
+    .step-subtitle {
+      margin: 0;
+      font-size: 0.98rem;
+      line-height: 1.55;
+      color: var(--muted);
+      font-weight: 500;
     }
 
-    .screen {
-      width: min(100%, 820px);
-      padding: 16px 24px 32px;
-      gap: 18px;
+    .sub-block {
+      display: grid;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .sub-block[hidden] {
+      display: none !important;
+    }
+
+    .sub-label {
+      margin: 0;
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .sub-hint {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--muted);
+      line-height: 1.45;
     }
 
     .consent-row {
       display: flex;
       gap: 12px;
       align-items: flex-start;
-      padding: 14px 0 4px;
+      padding: 12px 0 4px;
       border-top: 1px solid var(--border);
-      color: #4b3d35;
-      font-size: 0.96rem;
-      line-height: 1.55;
-      font-weight: 700;
+      color: #3f332c;
+      font-size: 0.94rem;
+      line-height: 1.5;
+      font-weight: 600;
       cursor: pointer;
     }
 
@@ -207,162 +226,123 @@
       flex-shrink: 0;
     }
 
-    .consent-error {
-      display: none;
-      background: rgba(255, 239, 236, 0.98);
-      border: 1px solid rgba(190, 84, 62, 0.22);
-      color: #8e3e2d;
-    }
-
-    .consent-error.is-visible {
-      display: block;
-    }
-
-    .hero-image {
-      height: 200px;
-      border-radius: 16px;
-      overflow: hidden;
-      position: relative;
-      background: #efe6de;
-    }
-
-    .hero-image img {
-      width: 100%;
-      height: 100%;
-      display: block;
-      border: 0;
-      object-fit: cover;
-    }
-
-    .content h1 {
-      margin: 0;
-      font-size: clamp(1.9rem, 5vw, 2.5rem);
-      line-height: 1.08;
-      letter-spacing: -0.04em;
-      font-weight: 800;
-    }
-
-    .intro {
-      margin: 8px 0 0;
-      color: var(--accent);
-      font-size: 1.24rem;
-      line-height: 1.35;
-      font-weight: 700;
-    }
-
-    .supporting {
-      margin: 10px 0 0;
-      color: var(--muted);
-      font-size: 1rem;
-      line-height: 1.65;
-    }
-
-    .hero-caption {
-      margin: 4px 0 0;
-      color: #9a816f;
-      font-size: 0.84rem;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
-
-    .benefits-section {
+    .step-actions {
+      margin-top: auto;
       display: grid;
       gap: 10px;
-      padding: 14px 0 0;
+      padding-top: 14px;
       border-top: 1px solid var(--border);
     }
 
-    .benefits-section h2 {
-      margin: 0;
-      font-size: 1.1rem;
-      line-height: 1.35;
-      font-weight: 800;
+    .step-actions-row {
+      display: flex;
+      gap: 10px;
     }
 
-    .benefits-copy {
-      margin: 0;
+    .step-actions-row .care-btn-secondary {
+      flex: 0 0 116px;
+    }
+
+    .step-actions-row .care-btn-primary {
+      flex: 1;
+    }
+
+    .skip-link {
+      border: 0;
+      background: transparent;
       color: var(--muted);
-      font-size: 0.96rem;
-      line-height: 1.6;
+      font: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+      min-height: 44px;
+      justify-self: center;
+      padding: 4px 12px;
     }
 
-    .benefits-list {
-      margin: 0;
-      padding-left: 20px;
-      color: #4b3d35;
+    .skip-link[hidden] {
+      display: none !important;
+    }
+
+    .welcome-mark {
+      width: 64px;
+      height: 64px;
+      object-fit: contain;
+      border-radius: 0;
+      margin-bottom: 4px;
+    }
+
+    .welcome-summary {
       display: grid;
       gap: 8px;
-      font-size: 0.96rem;
-      line-height: 1.55;
+      padding: 14px 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .welcome-summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.94rem;
+      line-height: 1.45;
+    }
+
+    .welcome-summary-row span:first-child {
+      color: var(--muted);
       font-weight: 600;
     }
 
-    .actions {
-      margin-top: auto;
-      display: grid;
-      gap: 14px;
-      padding-top: 6px;
-    }
-
-    .continue-button {
-      width: 100%;
-      min-height: 54px;
-      border: 0;
-      border-radius: 14px;
-      background: linear-gradient(180deg, #b44312 0%, #9a3412 100%);
-      color: #ffffff;
-      font-family: inherit;
-      font-size: 1rem;
+    .welcome-summary-row span:last-child {
+      color: var(--text);
       font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 8px 20px rgba(180, 67, 18, 0.22);
-      transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+      text-align: right;
     }
 
-    .continue-button:hover,
-    .continue-button:focus-visible {
-      transform: translateY(-1px);
-      box-shadow: 0 12px 24px rgba(180, 67, 18, 0.28);
+    .translation-note {
+      display: none;
+      margin: 0;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #fff7e8;
+      border: 1px solid #ecd2a0;
+      color: #6d4f35;
+      font-size: 0.9rem;
+      font-weight: 600;
     }
 
-    .continue-button:disabled {
-      opacity: 0.65;
-      cursor: not-allowed;
-      transform: none;
+    .translation-note.is-visible {
+      display: block;
     }
 
     @media (max-width: 767px) {
-      .screen {
-        width: 100%;
-        padding: 10px 18px 24px;
+      .page {
+        padding: 0;
       }
 
-      .hero-image {
-        height: 180px;
+      .screen {
+        width: 100%;
+        min-height: 100dvh;
+        border: 0;
+        border-radius: 0;
+        padding: calc(env(safe-area-inset-top, 0px) + 10px) 16px calc(env(safe-area-inset-bottom, 0px) + 24px);
       }
     }
   </style>
-<style>
-/* Onboarding page: show all content without internal scrolling */
-.page, .screen, .app-shell, .content, .main {
-  height: auto !important;
-  min-height: auto !important;
-  overflow: visible !important;
-  padding-bottom: 0 !important;
-}
-</style>
 </head>
 <body>
   <main class="page">
-    <section class="screen" aria-label="Wellora onboarding">
+    <section class="screen" aria-label="Wellora personalized onboarding">
       <header class="topbar">
-        <button class="icon-button icon-button--back" type="button" id="backButton" aria-label="Go back">
+        <button class="icon-button icon-button--back" type="button" id="topBackButton" aria-label="Go back">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M19 12H5"></path>
             <path d="m12 19-7-7 7-7"></path>
           </svg>
         </button>
+
         <div class="topbar-actions">
           <div class="language-control">
             <label for="languageSelect" data-i18n="languageLabel">Language</label>
@@ -376,148 +356,693 @@
               <option value="zh">中文</option>
             </select>
           </div>
-          <button class="topbar-button" type="button" id="skipButton" data-i18n="onboardingSkip">Skip</button>
         </div>
       </header>
 
-      <div class="hero-image">
-        <img
-          src="image/onboarding.png"
-          alt="Gentle movement illustration for Wellora onboarding"
-          loading="lazy"
-        >
+      <div class="progress-wrap" id="progressWrap" aria-live="polite">
+        <div class="progress-meta">
+          <span class="tabular-nums" id="stepCounter">Step 1 of 6</span>
+          <span id="stepTitleHint">About you</span>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1" id="progressTrack">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
       </div>
-      <p class="hero-caption" data-i18n="onboardingCaption">Calm movement. Gentle strength.</p>
+
       <p class="translation-note" id="translationNote" aria-live="polite"></p>
+      <p class="care-error" id="stepError" role="alert" hidden></p>
 
-      <section class="content">
-        <h1 data-i18n="onboardingTitle">Welcome to Wellora</h1>
-        <p class="intro" data-i18n="onboardingIntro">Gentle movement, designed for you.</p>
-        <p class="supporting" data-i18n="onboardingSupporting">
-          We'll help you improve your balance, flexibility, and energy  at your own pace. No rush. No strain.
-        </p>
+      <!-- Step 1: Who is this account for? -->
+      <section class="step-panel" data-step="1" aria-labelledby="q1Title">
+        <p class="step-eyebrow">Question 1</p>
+        <h1 class="step-title" id="q1Title">Who is this account for?</h1>
+        <p class="step-subtitle">Choose who will be using Wellora so we can use the clearest wording and support options.</p>
+        <div class="care-option-list" id="accountForList" role="group" aria-label="Account recipient options"></div>
+
+        <div class="sub-block" id="recipientNameBlock" hidden>
+          <p class="care-notice">Since you are setting this up for someone else, please enter their preferences and wellness interests (not your own).</p>
+          <label class="sub-label" for="careRecipientName">First name or nickname (optional)</label>
+          <input class="care-text-input" type="text" id="careRecipientName" maxlength="60" placeholder="For example, Mum, Dad, or Margaret">
+        </div>
       </section>
 
-      <section class="benefits-section" aria-labelledby="benefitsHeading">
-        <h2 id="benefitsHeading" data-i18n="benefitsHeading">Benefits of consistent gentle movement for seniors</h2>
-        <p class="benefits-copy" data-i18n="benefitsCopy">
-          Small, steady movement sessions can support stronger balance, easier mobility, and more confidence in everyday life.
-        </p>
-        <ul class="benefits-list">
-          <li data-i18n="benefitOne">Helps reduce stiffness and keeps joints moving more comfortably.</li>
-          <li data-i18n="benefitTwo">Builds stability and strength for safer daily movement.</li>
-          <li data-i18n="benefitThree">Supports circulation, mood, and steady energy over time.</li>
-        </ul>
+      <!-- Step 2: Primary Care Pathway & Secondary Interest -->
+      <section class="step-panel" data-step="2" aria-labelledby="q2Title" hidden>
+        <p class="step-eyebrow">Question 2</p>
+        <h1 class="step-title" id="q2Title">What kind of support would be most helpful?</h1>
+        <p class="step-subtitle" id="q2Subtitle">Select one primary pathway to organize your home screen first. You will still have access to all of Wellora and can change this anytime.</p>
+        <div class="care-option-list" id="primaryPathwayList" role="group" aria-label="Primary care pathway options"></div>
+
+        <div class="sub-block" id="secondaryInterestsBlock" hidden>
+          <p class="sub-label">Add a secondary interest (optional)</p>
+          <p class="sub-hint">Choose any additional areas you would also like highlighted.</p>
+          <div class="care-option-list" id="secondaryInterestsList" role="group" aria-label="Secondary interest options"></div>
+        </div>
       </section>
 
-      <div class="actions">
+      <!-- Step 3: Independence Level -->
+      <section class="step-panel" data-step="3" aria-labelledby="q3Title" hidden>
+        <p class="step-eyebrow">Question 3</p>
+        <h1 class="step-title" id="q3Title">How independent are you with your daily activities?</h1>
+        <p class="step-subtitle" id="q3Subtitle">This helps Wellora keep suggestions calm, practical, and suited to the right level of daily support.</p>
+        <div class="care-option-list" id="independenceList" role="group" aria-label="Daily independence options"></div>
+      </section>
+
+      <!-- Step 4: Activity Interests (Multi-select) -->
+      <section class="step-panel" data-step="4" aria-labelledby="q4Title" hidden>
+        <p class="step-eyebrow">Question 4</p>
+        <h1 class="step-title" id="q4Title">What activities interest you most?</h1>
+        <p class="step-subtitle" id="q4Subtitle">Select as many as you like.</p>
+        <div class="care-option-list" id="activitiesList" role="group" aria-label="Activity interest options"></div>
+      </section>
+
+      <!-- Step 5: Optional Preferences & Support Needs -->
+      <section class="step-panel" data-step="5" aria-labelledby="q5Title" hidden>
+        <p class="step-eyebrow">Question 5 (Optional)</p>
+        <h1 class="step-title" id="q5Title">Do you have any specific preferences or support needs?</h1>
+        <p class="step-subtitle">Choose any comfort options below or add a brief note. No medical diagnosis is required to use any pathway.</p>
+        <div class="care-option-list" id="supportPrefsList" role="group" aria-label="Optional comfort preferences"></div>
+
+        <div class="sub-block">
+          <label class="sub-label" for="supportNoteInput">Anything else helpful to keep in mind? (Optional)</label>
+          <textarea class="care-textarea" id="supportNoteInput" rows="3" maxlength="240" placeholder="For example: I prefer gentle seated movement in the mornings."></textarea>
+          <p class="sub-hint">Please avoid entering sensitive medical records or private diagnoses.</p>
+        </div>
+      </section>
+
+      <!-- Step 6: Caregiver Involvement & Disclaimer -->
+      <section class="step-panel" data-step="6" aria-labelledby="q6Title" hidden>
+        <p class="step-eyebrow">Question 6</p>
+        <h1 class="step-title" id="q6Title">Would you like to involve a caregiver?</h1>
+        <p class="step-subtitle">You stay in control of your information. Wellora never grants automatic account access to anyone else.</p>
+        <div class="care-option-list" id="caregiverList" role="group" aria-label="Caregiver involvement options"></div>
+
+        <div class="sub-block" id="caregiverDetailsBlock" hidden>
+          <label class="sub-label" for="caregiverPhoneInput">Caregiver phone number (optional, for WhatsApp wellness reports)</label>
+          <input class="care-text-input" type="tel" id="caregiverPhoneInput" placeholder="Include country code, e.g. +441234567890" autocomplete="tel">
+          <label class="consent-row" for="caregiverConsentCheckbox" style="border-top: 0; padding-top: 4px;">
+            <input type="checkbox" id="caregiverConsentCheckbox">
+            <span>I understand reports are only shared when I explicitly send them from the Caregiver Report page. No automatic access is granted.</span>
+          </label>
+        </div>
+
         <label class="consent-row" for="medicalConsent">
           <input type="checkbox" id="medicalConsent" autocomplete="off">
           <span data-i18n="consentText">I understand that Wellora is an educational wellness platform and does not provide medical diagnosis, treatment, or emergency services.</span>
         </label>
-        <p class="consent-error" id="consentError" data-i18n="consentError">Please confirm the wellness and medical disclaimer before continuing.</p>
-        <button class="continue-button" type="button" id="continueButton" data-i18n="continueButton">Continue</button>
+      </section>
+
+      <!-- Personalized Welcome Completion View -->
+      <section class="step-panel" data-step="welcome" aria-labelledby="welcomeTitle" hidden>
+        <img class="welcome-mark" src="image/wellora logo.png" alt="Wellora logo">
+        <p class="step-eyebrow">You are all set</p>
+        <h1 class="step-title" id="welcomeTitle">Welcome to Wellora.</h1>
+        <p class="step-subtitle" id="welcomeCopy">Your experience has been set up around your chosen pathway. You can change your preferences anytime in your profile.</p>
+        <div class="welcome-summary" id="welcomeSummary"></div>
+        <p class="care-notice" id="syncNotice" hidden></p>
+      </section>
+
+      <div class="step-actions" id="stepActions">
+        <div class="step-actions-row">
+          <button class="care-btn-secondary" type="button" id="prevButton" hidden>Back</button>
+          <button class="care-btn-primary" type="button" id="nextButton">Continue</button>
+        </div>
+        <button class="skip-link" type="button" id="skipStepButton" hidden>Skip this optional question</button>
       </div>
     </section>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
+  <script src="wellora-care.js"></script>
   <script src="wellora-flow.js"></script>
   <script src="translations.js"></script>
-  <script src="legal-footer.js"></script>
-  <script src="wellora-guide.js"></script>
   <script>
     const supabaseClient = window.createWelloraSupabaseClient();
-    const continueButton = document.getElementById("continueButton");
-    const backButton = document.getElementById("backButton");
-    const skipButton = document.getElementById("skipButton");
+    const care = window.WelloraCare;
+
+    const topBackButton = document.getElementById("topBackButton");
+    const prevButton = document.getElementById("prevButton");
+    const nextButton = document.getElementById("nextButton");
+    const skipStepButton = document.getElementById("skipStepButton");
+    const stepActions = document.getElementById("stepActions");
+    const progressWrap = document.getElementById("progressWrap");
+    const progressFill = document.getElementById("progressFill");
+    const progressTrack = document.getElementById("progressTrack");
+    const stepCounter = document.getElementById("stepCounter");
+    const stepTitleHint = document.getElementById("stepTitleHint");
+    const stepError = document.getElementById("stepError");
     const languageSelect = document.getElementById("languageSelect");
     const translationNote = document.getElementById("translationNote");
+
+    const accountForList = document.getElementById("accountForList");
+    const recipientNameBlock = document.getElementById("recipientNameBlock");
+    const careRecipientName = document.getElementById("careRecipientName");
+
+    const primaryPathwayList = document.getElementById("primaryPathwayList");
+    const secondaryInterestsBlock = document.getElementById("secondaryInterestsBlock");
+    const secondaryInterestsList = document.getElementById("secondaryInterestsList");
+
+    const independenceList = document.getElementById("independenceList");
+    const activitiesList = document.getElementById("activitiesList");
+    const supportPrefsList = document.getElementById("supportPrefsList");
+    const supportNoteInput = document.getElementById("supportNoteInput");
+
+    const caregiverList = document.getElementById("caregiverList");
+    const caregiverDetailsBlock = document.getElementById("caregiverDetailsBlock");
+    const caregiverPhoneInput = document.getElementById("caregiverPhoneInput");
+    const caregiverConsentCheckbox = document.getElementById("caregiverConsentCheckbox");
     const medicalConsent = document.getElementById("medicalConsent");
-    const consentError = document.getElementById("consentError");
 
-    function t(key, fallback) {
-      return window.WelloraI18n ? window.WelloraI18n.t(key, fallback) : (fallback || key);
+    const welcomeCopy = document.getElementById("welcomeCopy");
+    const welcomeSummary = document.getElementById("welcomeSummary");
+    const syncNotice = document.getElementById("syncNotice");
+
+    const stepHints = {
+      1: "Who this is for",
+      2: "Support pathway",
+      3: "Daily independence",
+      4: "Activities",
+      5: "Preferences",
+      6: "Caregiver & consent"
+    };
+
+    let currentUser = null;
+    let currentStep = 1;
+    let saving = false;
+
+    const existingProfile = window.WelloraFlow.readProfile();
+    const state = {
+      accountFor: "",
+      careRecipientName: "",
+      primaryPathway: "",
+      secondaryInterests: [],
+      independenceLevel: "",
+      activityPreferences: [],
+      supportPreferences: [],
+      supportNote: "",
+      caregiverPreference: "",
+      caregiverPhone: existingProfile.caregiverPhone || "",
+      caregiverAuthorized: false,
+      medicalConsent: false
+    };
+
+    function showError(message) {
+      if (!message) {
+        stepError.hidden = true;
+        stepError.textContent = "";
+        return;
+      }
+      stepError.textContent = message;
+      stepError.hidden = false;
+      stepError.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
-    function updateTranslationNotice() {
-      const language = window.WelloraI18n ? window.WelloraI18n.getLanguage() : "en";
-      const notice = t("translationNotice", "");
-      translationNote.textContent = notice;
-      translationNote.classList.toggle("is-visible", language !== "en" && Boolean(notice));
+    function persistDraft() {
+      care.saveOnboardingDraft(currentUser, {
+        step: currentStep,
+        state: state
+      });
     }
 
-    function hasMedicalConsent() {
-      if (medicalConsent.checked) {
-        consentError.classList.remove("is-visible");
-        return true;
+    function createOptionButton(opts) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "care-option-btn" + (opts.selected ? " is-selected" : "");
+      btn.setAttribute("aria-pressed", opts.selected ? "true" : "false");
+
+      const copy = document.createElement("span");
+      copy.className = "care-option-copy";
+
+      const title = document.createElement("span");
+      title.className = "care-option-title";
+      title.textContent = opts.label;
+      copy.appendChild(title);
+
+      if (opts.description) {
+        const desc = document.createElement("span");
+        desc.className = "care-option-desc";
+        desc.textContent = opts.description;
+        copy.appendChild(desc);
       }
 
-      consentError.textContent = t("consentError", "Please confirm the wellness and medical disclaimer before continuing.");
-      consentError.classList.add("is-visible");
-      medicalConsent.focus();
-      return false;
+      const mark = document.createElement("span");
+      mark.className = "care-option-mark" + (opts.radio ? " care-option-mark--radio" : "");
+      mark.setAttribute("aria-hidden", "true");
+      mark.textContent = opts.selected ? "✓" : "";
+
+      btn.appendChild(copy);
+      btn.appendChild(mark);
+      btn.addEventListener("click", opts.onClick);
+      return btn;
     }
 
-    async function getCurrentUser() {
+    function updateCaregiverContextCopy() {
+      const isProxy = state.accountFor === "family" || state.accountFor === "care_recipient";
+      recipientNameBlock.hidden = !isProxy;
+      const nameLabel = state.careRecipientName.trim();
+      const targetPhrase = nameLabel ? nameLabel : (isProxy ? "the person you are caring for" : "you");
+
+      document.getElementById("q2Title").textContent = isProxy
+        ? "What kind of support would be most helpful for " + targetPhrase + "?"
+        : "What kind of support would be most helpful?";
+      document.getElementById("q3Title").textContent = isProxy
+        ? "How independent is " + targetPhrase + " with daily activities?"
+        : "How independent are you with your daily activities?";
+      document.getElementById("q4Title").textContent = isProxy
+        ? "What activities interest " + targetPhrase + " most?"
+        : "What activities interest you most?";
+    }
+
+    function renderAllOptions() {
+      // Step 1
+      accountForList.innerHTML = "";
+      care.ACCOUNT_FOR_OPTIONS.forEach(function (opt) {
+        accountForList.appendChild(createOptionButton({
+          label: opt.label,
+          description: opt.description,
+          radio: true,
+          selected: state.accountFor === opt.id,
+          onClick: function () {
+            state.accountFor = opt.id;
+            showError("");
+            updateCaregiverContextCopy();
+            renderAllOptions();
+            persistDraft();
+          }
+        }));
+      });
+      careRecipientName.value = state.careRecipientName;
+      updateCaregiverContextCopy();
+
+      // Step 2: Primary pathway + Secondary interests
+      primaryPathwayList.innerHTML = "";
+      Object.values(care.PATHWAY_DEFINITIONS).forEach(function (pw) {
+        primaryPathwayList.appendChild(createOptionButton({
+          label: pw.label,
+          description: pw.description,
+          radio: true,
+          selected: state.primaryPathway === pw.id,
+          onClick: function () {
+            state.primaryPathway = pw.id;
+            state.secondaryInterests = state.secondaryInterests.filter(function (id) { return id !== pw.id; });
+            showError("");
+            renderAllOptions();
+            persistDraft();
+          }
+        }));
+      });
+
+      secondaryInterestsBlock.hidden = !state.primaryPathway;
+      secondaryInterestsList.innerHTML = "";
+      if (state.primaryPathway) {
+        Object.values(care.PATHWAY_DEFINITIONS).forEach(function (pw) {
+          if (pw.id === state.primaryPathway) return;
+          const isChecked = state.secondaryInterests.indexOf(pw.id) !== -1;
+          secondaryInterestsList.appendChild(createOptionButton({
+            label: pw.label,
+            description: "Also show helpful tips and links for " + pw.shortLabel.toLowerCase() + ".",
+            radio: false,
+            selected: isChecked,
+            onClick: function () {
+              const idx = state.secondaryInterests.indexOf(pw.id);
+              if (idx >= 0) {
+                state.secondaryInterests.splice(idx, 1);
+              } else {
+                state.secondaryInterests.push(pw.id);
+              }
+              renderAllOptions();
+              persistDraft();
+            }
+          }));
+        });
+      }
+
+      // Step 3: Independence
+      independenceList.innerHTML = "";
+      care.INDEPENDENCE_OPTIONS.forEach(function (opt) {
+        independenceList.appendChild(createOptionButton({
+          label: opt.label,
+          description: opt.description,
+          radio: true,
+          selected: state.independenceLevel === opt.id,
+          onClick: function () {
+            state.independenceLevel = opt.id;
+            showError("");
+            renderAllOptions();
+            persistDraft();
+          }
+        }));
+      });
+
+      // Step 4: Activity preferences
+      activitiesList.innerHTML = "";
+      care.ACTIVITY_OPTIONS.forEach(function (opt) {
+        const isChecked = state.activityPreferences.indexOf(opt.id) !== -1;
+        activitiesList.appendChild(createOptionButton({
+          label: opt.label,
+          radio: false,
+          selected: isChecked,
+          onClick: function () {
+            const idx = state.activityPreferences.indexOf(opt.id);
+            if (idx >= 0) {
+              state.activityPreferences.splice(idx, 1);
+            } else {
+              state.activityPreferences.push(opt.id);
+            }
+            showError("");
+            renderAllOptions();
+            persistDraft();
+          }
+        }));
+      });
+
+      // Step 5: Optional comfort preferences
+      supportPrefsList.innerHTML = "";
+      care.SUPPORT_PREFERENCE_OPTIONS.forEach(function (opt) {
+        const isChecked = state.supportPreferences.indexOf(opt.id) !== -1;
+        supportPrefsList.appendChild(createOptionButton({
+          label: opt.label,
+          radio: false,
+          selected: isChecked,
+          onClick: function () {
+            const idx = state.supportPreferences.indexOf(opt.id);
+            if (idx >= 0) {
+              state.supportPreferences.splice(idx, 1);
+            } else {
+              state.supportPreferences.push(opt.id);
+            }
+            renderAllOptions();
+            persistDraft();
+          }
+        }));
+      });
+      supportNoteInput.value = state.supportNote;
+
+      // Step 6: Caregiver involvement
+      caregiverList.innerHTML = "";
+      care.CAREGIVER_OPTIONS.forEach(function (opt) {
+        caregiverList.appendChild(createOptionButton({
+          label: opt.label,
+          description: opt.description,
+          radio: true,
+          selected: state.caregiverPreference === opt.id,
+          onClick: function () {
+            state.caregiverPreference = opt.id;
+            if (opt.id !== "yes") {
+              state.caregiverAuthorized = false;
+            }
+            showError("");
+            renderAllOptions();
+            persistDraft();
+          }
+        }));
+      });
+      caregiverDetailsBlock.hidden = state.caregiverPreference !== "yes";
+      caregiverPhoneInput.value = state.caregiverPhone;
+      caregiverConsentCheckbox.checked = state.caregiverAuthorized;
+      medicalConsent.checked = state.medicalConsent;
+    }
+
+    function showStep(step) {
+      currentStep = step;
+      showError("");
+
+      document.querySelectorAll(".step-panel").forEach(function (panel) {
+        panel.hidden = panel.dataset.step !== String(step);
+      });
+
+      if (step === "welcome") {
+        progressWrap.hidden = true;
+        prevButton.hidden = true;
+        skipStepButton.hidden = true;
+        nextButton.textContent = "Go to My Wellora";
+        nextButton.disabled = false;
+        topBackButton.style.visibility = "hidden";
+        return;
+      }
+
+      topBackButton.style.visibility = "visible";
+      progressWrap.hidden = false;
+      stepCounter.textContent = "Step " + step + " of 6";
+      stepTitleHint.textContent = stepHints[step] || "";
+      const pct = Math.round((step / 6) * 100);
+      progressFill.style.width = pct + "%";
+      progressTrack.setAttribute("aria-valuenow", String(step));
+
+      prevButton.hidden = step === 1;
+      skipStepButton.hidden = step !== 5;
+      nextButton.textContent = step === 6 ? "Finish Setup" : "Continue";
+      nextButton.disabled = saving;
+      persistDraft();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function validateStep(step) {
+      if (step === 1 && !state.accountFor) {
+        return "Please choose who this account is for to continue.";
+      }
+      if (step === 2 && !state.primaryPathway) {
+        return "Please select one primary care pathway to continue.";
+      }
+      if (step === 3 && !state.independenceLevel) {
+        return "Please choose the option that best matches daily independence.";
+      }
+      if (step === 4 && state.activityPreferences.length === 0) {
+        return "Please choose at least one activity interest to personalize your experience.";
+      }
+      if (step === 6) {
+        if (!state.caregiverPreference) {
+          return "Please choose whether you would like to involve a caregiver.";
+        }
+        if (state.caregiverPreference === "yes" && !state.caregiverAuthorized) {
+          return "Please confirm how caregiver report sharing works before continuing.";
+        }
+        if (!state.medicalConsent) {
+          return "Please confirm the educational wellness disclaimer before continuing.";
+        }
+      }
+      return "";
+    }
+
+    function renderWelcome(savedProfile, syncedToCloud) {
+      const pw = care.getPathwayInfo(savedProfile.primaryPathway);
+      welcomeCopy.textContent =
+        "Welcome to Wellora. " + pw.welcomeLine + " You can change your preferences anytime in your profile.";
+
+      const rows = [
+        ["Primary pathway", pw.label],
+        [
+          "Secondary interests",
+          savedProfile.secondaryInterests.length
+            ? savedProfile.secondaryInterests.map(function (id) { return care.getPathwayInfo(id).shortLabel; }).join(", ")
+            : "None selected"
+        ],
+        [
+          "Activities",
+          savedProfile.activityPreferences.length
+            ? savedProfile.activityPreferences.length + " selected"
+            : "All available"
+        ],
+        [
+          "Caregiver sharing",
+          savedProfile.caregiverPreference === "yes" ? "Enabled (manual report sharing)" : (savedProfile.caregiverPreference === "no" ? "Not enabled" : "Maybe later")
+        ]
+      ];
+
+      welcomeSummary.innerHTML = "";
+      rows.forEach(function (pair) {
+        const row = document.createElement("div");
+        row.className = "welcome-summary-row";
+        const k = document.createElement("span");
+        k.textContent = pair[0];
+        const v = document.createElement("span");
+        v.textContent = pair[1];
+        row.appendChild(k);
+        row.appendChild(v);
+        welcomeSummary.appendChild(row);
+      });
+
+      if (!syncedToCloud) {
+        syncNotice.textContent = "Your pathway is saved on this device and will sync when your connection is available.";
+        syncNotice.hidden = false;
+      } else {
+        syncNotice.hidden = true;
+      }
+    }
+
+    async function completeOnboarding() {
+      saving = true;
+      nextButton.disabled = true;
+      nextButton.textContent = "Saving...";
+      showError("");
+
       try {
-        const { data } = await supabaseClient.auth.getUser();
-        return data && data.user ? data.user : null;
+        const payload = {
+          version: care.CARE_SCHEMA_VERSION,
+          accountFor: state.accountFor,
+          careRecipientName: state.careRecipientName.trim(),
+          primaryPathway: state.primaryPathway,
+          secondaryInterests: state.secondaryInterests.slice(),
+          independenceLevel: state.independenceLevel,
+          activityPreferences: state.activityPreferences.slice(),
+          supportPreferences: state.supportPreferences.slice(),
+          supportNote: state.supportNote.trim(),
+          caregiverPreference: state.caregiverPreference,
+          caregiverAuthorized: state.caregiverPreference === "yes" && state.caregiverAuthorized,
+          onboardingComplete: true,
+          onboardingCompletedAt: new Date().toISOString()
+        };
+
+        const result = await care.saveCareProfile(supabaseClient, currentUser, payload);
+
+        // Save caregiver phone to existing welloraProfile if user opted in and provided one
+        if (state.caregiverPreference === "yes" && state.caregiverPhone.trim()) {
+          const prof = window.WelloraFlow.readProfile();
+          prof.caregiverPhone = state.caregiverPhone.trim();
+          window.WelloraFlow.saveProfile(prof);
+        }
+
+        if (currentUser) {
+          window.WelloraFlow.syncProfileFromUser(currentUser);
+          window.WelloraFlow.markOnboardingComplete(currentUser, care.getPathwayInfo(state.primaryPathway).mappedGoal);
+        }
+
+        care.clearOnboardingDraft(currentUser);
+        renderWelcome(result.profile, result.syncedToCloud);
+        showStep("welcome");
       } catch (error) {
-        return null;
+        showError("We couldn't save your setup right now. Please try again.");
+        nextButton.disabled = false;
+        nextButton.textContent = "Finish Setup";
+      } finally {
+        saving = false;
       }
     }
 
-    async function finishOnboarding() {
-      const user = await getCurrentUser();
-
-      if (user) {
-        window.WelloraFlow.syncProfileFromUser(user);
-        window.WelloraFlow.markOnboardingComplete(user);
-      }
-
-      window.location.href = "home.html";
-    }
-
-    continueButton.addEventListener("click", function () {
-      if (!hasMedicalConsent()) {
+    nextButton.addEventListener("click", function () {
+      if (currentStep === "welcome") {
+        window.location.href = "home.html";
         return;
       }
-
-      finishOnboarding();
-    });
-
-    skipButton.addEventListener("click", function () {
-      if (!hasMedicalConsent()) {
+      const err = validateStep(currentStep);
+      if (err) {
+        showError(err);
         return;
       }
-
-      finishOnboarding();
+      if (currentStep < 6) {
+        showStep(currentStep + 1);
+      } else {
+        completeOnboarding();
+      }
     });
 
-    backButton.addEventListener("click", function () {
+    skipStepButton.addEventListener("click", function () {
+      if (currentStep === 5) {
+        showStep(6);
+      }
+    });
+
+    prevButton.addEventListener("click", function () {
+      if (typeof currentStep === "number" && currentStep > 1) {
+        showStep(currentStep - 1);
+      }
+    });
+
+    topBackButton.addEventListener("click", function () {
+      if (typeof currentStep === "number" && currentStep > 1) {
+        showStep(currentStep - 1);
+        return;
+      }
       if (window.history.length > 1) {
         window.history.back();
         return;
       }
-
-      window.location.href = "signup.html";
+      window.location.href = "login.html";
     });
 
-    medicalConsent.checked = false;
-    window.WelloraI18n.initLanguageSelector(languageSelect);
-    window.WelloraI18n.applyTranslations(document);
-    updateTranslationNotice();
+    careRecipientName.addEventListener("input", function () {
+      state.careRecipientName = careRecipientName.value;
+      updateCaregiverContextCopy();
+      persistDraft();
+    });
 
-    window.addEventListener("wellora:languagechange", function () {
+    supportNoteInput.addEventListener("input", function () {
+      state.supportNote = supportNoteInput.value;
+      persistDraft();
+    });
+
+    caregiverPhoneInput.addEventListener("input", function () {
+      state.caregiverPhone = caregiverPhoneInput.value;
+      persistDraft();
+    });
+
+    caregiverConsentCheckbox.addEventListener("change", function () {
+      state.caregiverAuthorized = caregiverConsentCheckbox.checked;
+      showError("");
+      persistDraft();
+    });
+
+    medicalConsent.addEventListener("change", function () {
+      state.medicalConsent = medicalConsent.checked;
+      showError("");
+      persistDraft();
+    });
+
+    function updateTranslationNotice() {
+      const language = window.WelloraI18n ? window.WelloraI18n.getLanguage() : "en";
+      const notice = window.WelloraI18n ? window.WelloraI18n.t("translationNotice", "") : "";
+      translationNote.textContent = notice;
+      translationNote.classList.toggle("is-visible", language !== "en" && Boolean(notice));
+    }
+
+    async function init() {
+      window.WelloraI18n.initLanguageSelector(languageSelect);
       window.WelloraI18n.applyTranslations(document);
       updateTranslationNotice();
-    });
+      window.addEventListener("wellora:languagechange", function () {
+        window.WelloraI18n.applyTranslations(document);
+        updateTranslationNotice();
+      });
+
+      try {
+        const { data } = await supabaseClient.auth.getUser();
+        currentUser = data && data.user ? data.user : null;
+      } catch (error) {
+        currentUser = null;
+      }
+
+      if (currentUser) {
+        // Hydrate from existing care profile or saved draft without losing anything
+        const saved = care.getCareProfile(currentUser);
+        const draft = care.readOnboardingDraft(currentUser);
+        if (draft && draft.state && typeof draft.state === "object") {
+          Object.assign(state, draft.state);
+          if (draft.step >= 1 && draft.step <= 6) {
+            currentStep = draft.step;
+          }
+        } else if (saved && saved.version >= 1) {
+          state.accountFor = saved.accountFor || "";
+          state.careRecipientName = saved.careRecipientName || "";
+          state.primaryPathway = saved.primaryPathway || "";
+          state.secondaryInterests = saved.secondaryInterests || [];
+          state.independenceLevel = saved.independenceLevel || "";
+          state.activityPreferences = saved.activityPreferences || [];
+          state.supportPreferences = saved.supportPreferences || [];
+          state.supportNote = saved.supportNote || "";
+          state.caregiverPreference = saved.caregiverPreference || "";
+          state.caregiverAuthorized = Boolean(saved.caregiverAuthorized);
+        }
+      }
+
+      renderAllOptions();
+      showStep(currentStep);
+    }
+
+    init();
   </script>
+  <script src="legal-footer.js"></script>
+  <script src="wellora-guide.js"></script>
   <script src="/pwa.js"></script>
 </body>
 </html>
-
-
-

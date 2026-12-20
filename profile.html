@@ -681,6 +681,41 @@
           <p class="profile-email" id="profileEmail">margaret@example.com</p>
         </section>
 
+        <section class="section" id="care-pathway" aria-labelledby="carePathwayTitle">
+          <div class="section-head">
+            <h2 id="carePathwayTitle">My Care Pathway</h2>
+            <button class="edit-chip" type="button" id="changePathwayButton">Change Pathway</button>
+          </div>
+
+          <div class="card details-card">
+            <div class="detail-row" style="cursor: default;">
+              <div class="detail-content">
+                <p class="detail-label">Primary Pathway</p>
+                <p class="detail-value" id="carePrimaryPathwayValue">General Wellness</p>
+              </div>
+            </div>
+            <div class="detail-row" style="cursor: default;">
+              <div class="detail-content">
+                <p class="detail-label">Secondary Interests</p>
+                <p class="detail-value" id="careSecondaryValue">None selected</p>
+              </div>
+            </div>
+            <div class="detail-row" style="cursor: default;">
+              <div class="detail-content">
+                <p class="detail-label">Activity Preferences</p>
+                <p class="detail-value" id="careActivitiesValue">All available</p>
+              </div>
+            </div>
+            <div class="detail-row" style="cursor: default;">
+              <div class="detail-content">
+                <p class="detail-label">Daily Support Level</p>
+                <p class="detail-value" id="careIndependenceValue">Independent</p>
+              </div>
+            </div>
+          </div>
+          <p class="care-notice" id="carePathwayStatus" hidden style="margin-top: 8px;"></p>
+        </section>
+
         <section class="section" aria-labelledby="detailsTitle">
           <div class="section-head">
             <h2 id="detailsTitle" data-i18n="yourDetails">Your Details</h2>
@@ -851,8 +886,51 @@
     </section>
   </main>
 
+  <div class="care-modal-backdrop" id="pathwayModal" role="dialog" aria-modal="true" aria-labelledby="pathwayModalTitle" hidden>
+    <div class="care-modal">
+      <div class="care-modal-header">
+        <h2 id="pathwayModalTitle">Change Care Pathway</h2>
+        <button class="edit-chip" type="button" id="closePathwayModalBtn">Close</button>
+      </div>
+
+      <div id="pathwayEditView" style="display: grid; gap: 14px;">
+        <div>
+          <p class="detail-label" style="margin: 0 0 8px;">1. Select your primary pathway</p>
+          <div class="care-option-list" id="modalPrimaryList"></div>
+        </div>
+        <div>
+          <p class="detail-label" style="margin: 0 0 8px;">2. Secondary interests (optional)</p>
+          <div class="care-option-list" id="modalSecondaryList"></div>
+        </div>
+        <div>
+          <p class="detail-label" style="margin: 0 0 8px;">3. Activity preferences</p>
+          <div class="care-option-list" id="modalActivitiesList"></div>
+        </div>
+        <p class="care-error" id="pathwayModalError" hidden></p>
+        <button class="care-btn-primary" type="button" id="reviewPathwayBtn">Review Change</button>
+      </div>
+
+      <div id="pathwayConfirmView" hidden style="display: grid; gap: 12px;">
+        <p class="care-notice">
+          Changing your pathway updates your Home dashboard order and Wellora AI guidance. Your exercise history, journals, medication reminders, daily check-ins, and caregiver connections will all stay safe and unchanged.
+        </p>
+        <div class="detail-content" style="padding: 10px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+          <p class="detail-label">New Primary Pathway</p>
+          <p class="detail-value" id="confirmPrimaryLabel"></p>
+          <p class="detail-label" style="margin-top: 8px;">Secondary Interests</p>
+          <p class="detail-value" id="confirmSecondaryLabel"></p>
+          <p class="detail-label" style="margin-top: 8px;">Activity Preferences</p>
+          <p class="detail-value" id="confirmActivitiesLabel"></p>
+        </div>
+        <button class="care-btn-primary" type="button" id="confirmSavePathwayBtn">Confirm and Save</button>
+        <button class="care-btn-secondary" type="button" id="backToPathwayEditBtn">Back to Edit</button>
+      </div>
+    </div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
+  <script src="wellora-care.js"></script>
   <script src="wellora-flow.js"></script>
   <script src="translations.js"></script>
   <script>
@@ -953,6 +1031,34 @@
       document.body.classList.toggle("large-text", Boolean(profile.largeText));
     }
 
+    let currentAuthUser = null;
+    const care = window.WelloraCare;
+
+    function renderCarePathwaySummary() {
+      if (!care) return;
+      const cp = care.getCareProfile(currentAuthUser);
+      const pw = care.getPathwayInfo(cp.primaryPathway);
+      const pEl = document.getElementById("carePrimaryPathwayValue");
+      const sEl = document.getElementById("careSecondaryValue");
+      const aEl = document.getElementById("careActivitiesValue");
+      const iEl = document.getElementById("careIndependenceValue");
+      if (pEl) pEl.textContent = pw.label;
+      if (sEl) {
+        sEl.textContent = cp.secondaryInterests.length
+          ? cp.secondaryInterests.map(function (id) { return care.getPathwayInfo(id).shortLabel; }).join(", ")
+          : "None selected";
+      }
+      if (aEl) {
+        aEl.textContent = cp.activityPreferences.length
+          ? cp.activityPreferences.map(function (id) { return care.getLabelById(care.ACTIVITY_OPTIONS, id); }).join(", ")
+          : "All available";
+      }
+      if (iEl) {
+        iEl.textContent = care.getLabelById(care.INDEPENDENCE_OPTIONS, cp.independenceLevel, "Independent");
+      }
+      care.applyCalmMode(currentAuthUser);
+    }
+
     async function requireUser() {
       const { data, error } = await supabaseClient.auth.getUser();
 
@@ -961,6 +1067,7 @@
         return null;
       }
 
+      currentAuthUser = data.user;
       const syncedProfile = window.WelloraFlow.syncProfileFromUser(data.user);
       Object.assign(profile, syncedProfile);
 
@@ -972,6 +1079,7 @@
 
       saveProfile(profile);
       renderProfile();
+      renderCarePathwaySummary();
       return data.user;
     }
 
@@ -1089,6 +1197,170 @@
       });
     }
 
+    const pathwayModal = document.getElementById("pathwayModal");
+    const changePathwayButton = document.getElementById("changePathwayButton");
+    const closePathwayModalBtn = document.getElementById("closePathwayModalBtn");
+    const pathwayEditView = document.getElementById("pathwayEditView");
+    const pathwayConfirmView = document.getElementById("pathwayConfirmView");
+    const reviewPathwayBtn = document.getElementById("reviewPathwayBtn");
+    const backToPathwayEditBtn = document.getElementById("backToPathwayEditBtn");
+    const confirmSavePathwayBtn = document.getElementById("confirmSavePathwayBtn");
+    const pathwayModalError = document.getElementById("pathwayModalError");
+    const carePathwayStatus = document.getElementById("carePathwayStatus");
+
+    let draftPathway = {
+      primaryPathway: "general",
+      secondaryInterests: [],
+      activityPreferences: []
+    };
+
+    function createModalOption(opts) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "care-option-btn" + (opts.selected ? " is-selected" : "");
+      btn.setAttribute("aria-pressed", opts.selected ? "true" : "false");
+      const copy = document.createElement("span");
+      copy.className = "care-option-copy";
+      const tEl = document.createElement("span");
+      tEl.className = "care-option-title";
+      tEl.textContent = opts.label;
+      copy.appendChild(tEl);
+      if (opts.description) {
+        const dEl = document.createElement("span");
+        dEl.className = "care-option-desc";
+        dEl.textContent = opts.description;
+        copy.appendChild(dEl);
+      }
+      const mark = document.createElement("span");
+      mark.className = "care-option-mark" + (opts.radio ? " care-option-mark--radio" : "");
+      mark.setAttribute("aria-hidden", "true");
+      mark.textContent = opts.selected ? "✓" : "";
+      btn.appendChild(copy);
+      btn.appendChild(mark);
+      btn.addEventListener("click", opts.onClick);
+      return btn;
+    }
+
+    function renderPathwayModalChoices() {
+      const primaryList = document.getElementById("modalPrimaryList");
+      const secondaryList = document.getElementById("modalSecondaryList");
+      const activitiesList = document.getElementById("modalActivitiesList");
+      primaryList.innerHTML = "";
+      secondaryList.innerHTML = "";
+      activitiesList.innerHTML = "";
+
+      Object.values(care.PATHWAY_DEFINITIONS).forEach(function (pw) {
+        primaryList.appendChild(createModalOption({
+          label: pw.label,
+          description: pw.description,
+          radio: true,
+          selected: draftPathway.primaryPathway === pw.id,
+          onClick: function () {
+            draftPathway.primaryPathway = pw.id;
+            draftPathway.secondaryInterests = draftPathway.secondaryInterests.filter(function (id) { return id !== pw.id; });
+            renderPathwayModalChoices();
+          }
+        }));
+      });
+
+      Object.values(care.PATHWAY_DEFINITIONS).forEach(function (pw) {
+        if (pw.id === draftPathway.primaryPathway) return;
+        const checked = draftPathway.secondaryInterests.indexOf(pw.id) !== -1;
+        secondaryList.appendChild(createModalOption({
+          label: pw.label,
+          radio: false,
+          selected: checked,
+          onClick: function () {
+            const idx = draftPathway.secondaryInterests.indexOf(pw.id);
+            if (idx >= 0) draftPathway.secondaryInterests.splice(idx, 1);
+            else draftPathway.secondaryInterests.push(pw.id);
+            renderPathwayModalChoices();
+          }
+        }));
+      });
+
+      care.ACTIVITY_OPTIONS.forEach(function (opt) {
+        const checked = draftPathway.activityPreferences.indexOf(opt.id) !== -1;
+        activitiesList.appendChild(createModalOption({
+          label: opt.label,
+          radio: false,
+          selected: checked,
+          onClick: function () {
+            const idx = draftPathway.activityPreferences.indexOf(opt.id);
+            if (idx >= 0) draftPathway.activityPreferences.splice(idx, 1);
+            else draftPathway.activityPreferences.push(opt.id);
+            renderPathwayModalChoices();
+          }
+        }));
+      });
+    }
+
+    function openPathwayModal() {
+      const cp = care.getCareProfile(currentAuthUser);
+      draftPathway = {
+        primaryPathway: cp.primaryPathway,
+        secondaryInterests: cp.secondaryInterests.slice(),
+        activityPreferences: cp.activityPreferences.slice()
+      };
+      pathwayModalError.hidden = true;
+      pathwayEditView.hidden = false;
+      pathwayConfirmView.hidden = true;
+      renderPathwayModalChoices();
+      pathwayModal.hidden = false;
+    }
+
+    if (changePathwayButton) changePathwayButton.addEventListener("click", openPathwayModal);
+    if (closePathwayModalBtn) closePathwayModalBtn.addEventListener("click", function () { pathwayModal.hidden = true; });
+    if (pathwayModal) {
+      pathwayModal.addEventListener("click", function (event) {
+        if (event.target === pathwayModal) pathwayModal.hidden = true;
+      });
+    }
+    if (reviewPathwayBtn) {
+      reviewPathwayBtn.addEventListener("click", function () {
+        document.getElementById("confirmPrimaryLabel").textContent = care.getPathwayInfo(draftPathway.primaryPathway).label;
+        document.getElementById("confirmSecondaryLabel").textContent = draftPathway.secondaryInterests.length
+          ? draftPathway.secondaryInterests.map(function (id) { return care.getPathwayInfo(id).shortLabel; }).join(", ")
+          : "None selected";
+        document.getElementById("confirmActivitiesLabel").textContent = draftPathway.activityPreferences.length
+          ? draftPathway.activityPreferences.map(function (id) { return care.getLabelById(care.ACTIVITY_OPTIONS, id); }).join(", ")
+          : "All available";
+        pathwayEditView.hidden = true;
+        pathwayConfirmView.hidden = false;
+      });
+    }
+    if (backToPathwayEditBtn) {
+      backToPathwayEditBtn.addEventListener("click", function () {
+        pathwayConfirmView.hidden = true;
+        pathwayEditView.hidden = false;
+      });
+    }
+    if (confirmSavePathwayBtn) {
+      confirmSavePathwayBtn.addEventListener("click", async function () {
+        confirmSavePathwayBtn.disabled = true;
+        confirmSavePathwayBtn.textContent = "Saving...";
+        const res = await care.saveCareProfile(supabaseClient, currentAuthUser, {
+          version: care.CARE_SCHEMA_VERSION,
+          onboardingComplete: true,
+          primaryPathway: draftPathway.primaryPathway,
+          secondaryInterests: draftPathway.secondaryInterests.slice(),
+          activityPreferences: draftPathway.activityPreferences.slice()
+        });
+        confirmSavePathwayBtn.disabled = false;
+        confirmSavePathwayBtn.textContent = "Confirm and Save";
+        pathwayModal.hidden = true;
+        profile.mainGoal = care.getPathwayInfo(res.profile.primaryPathway).mappedGoal;
+        saveProfile(profile);
+        renderProfile();
+        renderCarePathwaySummary();
+        carePathwayStatus.textContent = res.syncedToCloud
+          ? "Care pathway updated. Your history and reminders were preserved."
+          : "Care pathway updated on this device. Your history and reminders were preserved.";
+        carePathwayStatus.hidden = false;
+      });
+    }
+
+    renderCarePathwaySummary();
     applyProfileTranslations();
     window.addEventListener("wellora:languagechange", applyProfileTranslations);
 

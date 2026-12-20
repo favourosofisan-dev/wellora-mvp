@@ -177,6 +177,15 @@
   }
 
   function resolveAuthenticatedDestination(user, fallback) {
+    if (window.WelloraCare && typeof window.WelloraCare.needsPersonalizedOnboarding === "function") {
+      return window.WelloraCare.needsPersonalizedOnboarding(user) ? "onboarding.html" : (fallback || "home.html");
+    }
+
+    const cloudProfile = user && user.user_metadata && user.user_metadata.wellora_care_profile;
+    if (!cloudProfile || cloudProfile.onboardingComplete !== true || Number(cloudProfile.version) < 2) {
+      return "onboarding.html";
+    }
+
     const state = readUserState(user);
     return state.onboardingComplete === false ? "onboarding.html" : (fallback || "home.html");
   }

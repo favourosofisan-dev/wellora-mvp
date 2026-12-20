@@ -811,6 +811,13 @@
             <p class="ai-summary-note" id="weeklySummaryNote" data-i18n="weeklySummaryNote">Summaries appear after a full week of journal check-ins.</p>
           </section>
 
+          <section class="activity-section" id="dailyCheckInsSection" aria-labelledby="dailyCheckInsTitle">
+            <div class="section-head">
+              <h2 class="section-title" id="dailyCheckInsTitle">Recent Daily Check-Ins</h2>
+            </div>
+            <div class="activity-list" id="dailyCheckInsList"></div>
+          </section>
+
           <section class="activity-section" aria-labelledby="recentActivityTitle">
             <div class="section-head">
               <h2 class="section-title" id="recentActivityTitle" data-i18n="recentlyCompleted">Recently completed</h2>
@@ -890,6 +897,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
+  <script src="wellora-care.js"></script>
   <script src="wellora-flow.js"></script>
   <script src="translations.js"></script>
   <script>
@@ -1448,6 +1456,44 @@
         const exerciseMap = new Map(exercises.map(function (exercise) {
           return [exercise.id, exercise];
         }));
+
+        if (window.WelloraCare) {
+          window.WelloraCare.applyCalmMode(user);
+          const checkInsList = document.getElementById("dailyCheckInsList");
+          const checkIns = window.WelloraCare.listRecentCheckIns(user, 7);
+          if (checkInsList) {
+            checkInsList.innerHTML = "";
+            if (!checkIns.length) {
+              const empty = document.createElement("div");
+              empty.className = "empty-state";
+              empty.innerHTML = "<h3>No daily check-ins yet</h3><p>Complete a quick check-in from the Home screen to see your history here.</p>";
+              checkInsList.appendChild(empty);
+            } else {
+              checkIns.forEach(function (ci) {
+                const card = document.createElement("article");
+                card.className = "activity-card";
+                const copy = document.createElement("div");
+                copy.className = "activity-copy";
+                const h = document.createElement("h3");
+                h.className = "activity-title";
+                h.textContent = ci.mood + " · " + ci.energy;
+                const d = document.createElement("p");
+                d.className = "activity-date";
+                d.textContent = ci.date + (ci.hydrated ? " · Water logged" : "");
+                copy.appendChild(h);
+                copy.appendChild(d);
+                if (ci.note) {
+                  const n = document.createElement("p");
+                  n.className = "activity-meta";
+                  n.textContent = ci.note;
+                  copy.appendChild(n);
+                }
+                card.appendChild(copy);
+                checkInsList.appendChild(card);
+              });
+            }
+          }
+        }
 
         renderSummary(progressRows, exerciseMap);
         renderActivity(progressRows, exerciseMap);

@@ -73,6 +73,95 @@ function sanitizeContents(rawContents) {
   return normalized;
 }
 
+const ALLOWED_PATHWAYS = new Set(['general', 'cognitive', 'mobility']);
+const ALLOWED_INDEPENDENCE = new Set(['independent', 'little_assistance', 'regular_assistance', 'caregiver_relied']);
+const ALLOWED_ACTIVITIES = new Set([
+  'gentle_exercises',
+  'memory_games',
+  'thinking_activities',
+  'balance_mobility',
+  'daily_wellness',
+  'medication_reminders',
+  'caregiver_activities'
+]);
+const ALLOWED_SUPPORT_PREFS = new Set(['seated_routines', 'calm_mode', 'short_sessions', 'step_reminders']);
+const ALLOWED_ACCOUNT_FOR = new Set(['myself', 'family', 'care_recipient']);
+
+function sanitizeCareContext(raw) {
+  if (!raw || typeof raw !== 'object') {
+    return null;
+  }
+
+  const primaryPathway = ALLOWED_PATHWAYS.has(raw.primaryPathway) ? raw.primaryPathway : 'general';
+  const secondaryInterests = Array.isArray(raw.secondaryInterests)
+    ? raw.secondaryInterests.filter((id) => ALLOWED_PATHWAYS.has(id) && id !== primaryPathway).slice(0, 2)
+    : [];
+  const activityPreferences = Array.isArray(raw.activityPreferences)
+    ? raw.activityPreferences.filter((id) => ALLOWED_ACTIVITIES.has(id)).slice(0, 7)
+    : [];
+  const supportPreferences = Array.isArray(raw.supportPreferences)
+    ? raw.supportPreferences.filter((id) => ALLOWED_SUPPORT_PREFS.has(id)).slice(0, 4)
+    : [];
+  const independenceLevel = ALLOWED_INDEPENDENCE.has(raw.independenceLevel) ? raw.independenceLevel : 'independent';
+  const accountFor = ALLOWED_ACCOUNT_FOR.has(raw.accountFor) ? raw.accountFor : 'myself';
+  const supportNote = typeof raw.supportNote === 'string'
+    ? raw.supportNote.replace(/[\u0000-\u001F\u007F]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 180)
+    : '';
+
+  return {
+    primaryPathway,
+    secondaryInterests,
+    activityPreferences,
+    supportPreferences,
+    independenceLevel,
+    accountFor,
+    supportNote
+  };
+}
+
+function buildSystemPrompt(careContext) {
+  if (!careContext) {
+    return systemPrompt;
+  }
+
+  let pathwayGuidance = '';
+  if (careContext.primaryPathway === 'cognitive') {
+    pathwayGuidance = `
+USER PATHWAY CONTEXT (COGNITIVE SUPPORT):
+- Prioritize simple, calm, encouraging suggestions around familiar daily routines, gentle memory and word activities (available in Wellora's Cognitive Wellness Centre), hydration, rest, and predictable habits.
+- Never assume the user has dementia or any medical condition.
+- Never claim cognitive activities treat, cure, or diagnose dementia.`;
+  } else if (careContext.primaryPathway === 'mobility') {
+    pathwayGuidance = `
+USER PATHWAY CONTEXT (MOBILITY AND PHYSICAL SUPPORT):
+- Prioritize gentle movement, seated or chair-supported options, safety reminders (sturdy support nearby, stop if dizzy or uncomfortable), and using Wellora's existing exercise library and session tracking.
+- Never prescribe rehabilitation exercises or promise clinical recovery outcomes.`;
+  } else {
+    pathwayGuidance = `
+USER PATHWAY CONTEXT (GENERAL WELLNESS):
+- Provide balanced everyday wellness guidance connecting Wellora's gentle exercise library, daily check-ins, cognitive activities, hydration, sleep, and steady habits.`;
+  }
+
+  const lines = [
+    pathwayGuidance,
+    careContext.secondaryInterests.length
+      ? `- Secondary interests: ${careContext.secondaryInterests.join(', ')}.`
+      : '',
+    careContext.supportPreferences.length
+      ? `- Comfort preferences: ${careContext.supportPreferences.join(', ')}.`
+      : '',
+    careContext.accountFor !== 'myself'
+      ? '- Note: A family member or caregiver may be reading on behalf of an older adult; use respectful, clear language.'
+      : '',
+    careContext.supportNote
+      ? `- User comfort note (do not treat as a diagnosis): "${careContext.supportNote}".`
+      : '',
+    '- Never diagnose dementia, stroke, mobility disorders, or any medical condition. Never prescribe or modify medication schedules.'
+  ].filter(Boolean);
+
+  return systemPrompt + '\n' + lines.join('\n');
+}
+
 exports.handler = async (event) => {
   if (event.httpMethod === 'OPTIONS') {
     return {
@@ -132,11 +221,14 @@ exports.handler = async (event) => {
       }
     });
 
+    const sanitizedContext = sanitizeCareContext(parsedBody.careContext);
+    const activeSystemPrompt = buildSystemPrompt(sanitizedContext);
+
     const response = await ai.models.generateContent({
       model: modelName,
       contents: sanitizedContents,
       config: {
-        systemInstruction: systemPrompt
+        systemInstruction: activeSystemPrompt
       }
     });
 
