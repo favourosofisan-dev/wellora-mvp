@@ -631,30 +631,6 @@
           <button class="pathway-strip-link" type="button" id="changePathwayShortcut">Change</button>
         </div>
 
-        <div class="search-bar" role="search">
-          <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="11" cy="11" r="7"></circle>
-            <path d="m20 20-3.5-3.5"></path>
-          </svg>
-          <input
-            type="search"
-            id="exerciseSearchInput"
-            class="search-input"
-            placeholder="Search for an exercise..."
-            aria-label="Search for an exercise"
-            data-i18n-placeholder="searchPlaceholder"
-            autocomplete="off"
-          >
-          <button type="button" id="clearSearchButton" class="search-clear" aria-label="Clear search" hidden>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M18 6 6 18"></path>
-              <path d="m6 6 12 12"></path>
-            </svg>
-          </button>
-        </div>
-
-        <section class="search-results" id="searchResults" aria-label="Matching exercises" hidden></section>
-
         <div id="homeAdaptiveStack">
           <section id="homeCheckInSection" aria-labelledby="checkInHeading">
             <h2 class="hub-section-heading" id="checkInHeading">Daily Wellness Check-In</h2>
@@ -688,14 +664,46 @@
             </div>
           </section>
 
-          <section id="homeHubsSection" aria-labelledby="hubsHeading">
+          <section id="homeHubsSection" aria-labelledby="hubsHeading" hidden>
             <h2 class="hub-section-heading" id="hubsHeading">Care &amp; Daily Support</h2>
             <div class="care-hub-grid" id="careHubGrid"></div>
           </section>
 
-          <section id="homeLibrarySection" aria-labelledby="libraryHeading">
+          <section id="homeHubsSectionMore" aria-labelledby="hubsHeadingMore" hidden>
+            <h2 class="hub-section-heading" id="hubsHeadingMore">More Support Tools</h2>
+            <div class="care-hub-grid" id="careHubGridMore"></div>
+          </section>
+
+          <section id="homeLibrarySection" aria-labelledby="libraryHeading" hidden>
             <h2 class="hub-section-heading" id="libraryHeading">Exercise Library</h2>
+            <div class="search-bar" role="search" style="margin-bottom: 10px;">
+              <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle>
+                <path d="m20 20-3.5-3.5"></path>
+              </svg>
+              <input
+                type="search"
+                id="exerciseSearchInput"
+                class="search-input"
+                placeholder="Search for an exercise..."
+                aria-label="Search for an exercise"
+                data-i18n-placeholder="searchPlaceholder"
+                autocomplete="off"
+              >
+              <button type="button" id="clearSearchButton" class="search-clear" aria-label="Clear search" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M18 6 6 18"></path>
+                  <path d="m6 6 12 12"></path>
+                </svg>
+              </button>
+            </div>
+            <section class="search-results" id="searchResults" aria-label="Matching exercises" hidden></section>
             <section class="category-grid" id="categoryGrid" aria-label="Wellness categories"></section>
+            <div class="wellora-step-subpager" id="categorySubPager" hidden>
+              <button type="button" id="catPrevBtn">Prev</button>
+              <span id="catPageText">1 of 1</span>
+              <button type="button" id="catNextBtn">More</button>
+            </div>
           </section>
         </div>
       </div>
@@ -759,6 +767,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
   <script src="wellora-care.js"></script>
+  <script src="wellora-stepper.js"></script>
   <script src="wellora-flow.js"></script>
   <script src="translations.js"></script>
   <script src="legal-footer.js"></script>
@@ -901,15 +910,36 @@
       return uniqueCategories;
     }
 
-    function renderCategories(categories) {
-      const care = window.WelloraCare;
-      const pathwayId = care && currentUser ? care.getCareProfile(currentUser).primaryPathway : "general";
-      const uniqueCategories = sortCategoriesForPathway(
-        [...new Map(categories.map(item => [item.category, item])).values()],
-        pathwayId
+    let allSortedCategories = [];
+    let categoryPageIndex = 0;
+    const CATEGORIES_PER_PAGE = 3;
+
+    function drawCategoryPage() {
+      const subPager = document.getElementById("categorySubPager");
+      const catPrevBtn = document.getElementById("catPrevBtn");
+      const catNextBtn = document.getElementById("catNextBtn");
+      const catPageText = document.getElementById("catPageText");
+
+      if (!allSortedCategories.length) {
+        if (subPager) subPager.hidden = true;
+        categoryGrid.innerHTML =
+          '<article class="category-card" aria-live="polite">' +
+          "<h2>" + t("noCategoriesTitle", "No categories available") + "</h2>" +
+          "<p>" + t("noCategoriesText", "Add exercises in Supabase to populate this screen.") + "</p>" +
+          "</article>";
+        return;
+      }
+
+      const totalPages = Math.max(1, Math.ceil(allSortedCategories.length / CATEGORIES_PER_PAGE));
+      if (categoryPageIndex >= totalPages) categoryPageIndex = totalPages - 1;
+      if (categoryPageIndex < 0) categoryPageIndex = 0;
+
+      const slice = allSortedCategories.slice(
+        categoryPageIndex * CATEGORIES_PER_PAGE,
+        categoryPageIndex * CATEGORIES_PER_PAGE + CATEGORIES_PER_PAGE
       );
 
-      const markup = uniqueCategories.map(function (category) {
+      categoryGrid.innerHTML = slice.map(function (category) {
         const catName = category.category;
         const config = categoryConfigs[catName] || {
           chipClass: "icon-chip--terracotta",
@@ -931,17 +961,46 @@
         );
       }).join("");
 
-      categoryGrid.innerHTML = markup || (
-        '<article class="category-card" aria-live="polite">' +
-        "<h2>" + t("noCategoriesTitle", "No categories available") + "</h2>" +
-        "<p>" + t("noCategoriesText", "Add exercises in Supabase to populate this screen.") + "</p>" +
-        "</article>"
+      if (subPager) {
+        subPager.hidden = totalPages <= 1;
+        if (catPageText) catPageText.textContent = (categoryPageIndex + 1) + " of " + totalPages;
+        if (catPrevBtn) catPrevBtn.disabled = categoryPageIndex === 0;
+        if (catNextBtn) catNextBtn.disabled = categoryPageIndex >= totalPages - 1;
+      }
+    }
+
+    (function bindCatPager() {
+      const catPrevBtn = document.getElementById("catPrevBtn");
+      const catNextBtn = document.getElementById("catNextBtn");
+      if (catPrevBtn) {
+        catPrevBtn.addEventListener("click", function () {
+          categoryPageIndex = Math.max(0, categoryPageIndex - 1);
+          drawCategoryPage();
+        });
+      }
+      if (catNextBtn) {
+        catNextBtn.addEventListener("click", function () {
+          categoryPageIndex += 1;
+          drawCategoryPage();
+        });
+      }
+    })();
+
+    function renderCategories(categories) {
+      const care = window.WelloraCare;
+      const pathwayId = care && currentUser ? care.getCareProfile(currentUser).primaryPathway : "general";
+      allSortedCategories = sortCategoriesForPathway(
+        [...new Map(categories.map(item => [item.category, item])).values()],
+        pathwayId
       );
+      categoryPageIndex = 0;
+      drawCategoryPage();
     }
 
     function renderSearchResults() {
       const rawQuery = (exerciseSearchInput && exerciseSearchInput.value ? exerciseSearchInput.value : "").trim();
       const query = rawQuery.toLowerCase();
+      const subPager = document.getElementById("categorySubPager");
 
       if (clearSearchButton) {
         clearSearchButton.hidden = !rawQuery;
@@ -951,10 +1010,12 @@
         searchResults.hidden = true;
         searchResults.innerHTML = "";
         categoryGrid.hidden = false;
+        drawCategoryPage();
         return;
       }
 
       categoryGrid.hidden = true;
+      if (subPager) subPager.hidden = true;
       searchResults.hidden = false;
 
       const matches = cachedExercises.filter(function (ex) {
@@ -1174,10 +1235,14 @@
       };
       const hubOrder = orderMap[profile.primaryPathway] || orderMap.general;
       const hubGrid = document.getElementById("careHubGrid");
-      if (hubGrid) {
-        hubGrid.innerHTML = "";
-        hubOrder.forEach(function (key) {
+      const hubGridMore = document.getElementById("careHubGridMore");
+
+      function populateHubGrid(target, keys) {
+        if (!target) return;
+        target.innerHTML = "";
+        keys.forEach(function (key) {
           const item = hubs[key];
+          if (!item) return;
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "hub-row";
@@ -1188,37 +1253,64 @@
           btn.addEventListener("click", function () {
             window.location.href = item.href;
           });
-          hubGrid.appendChild(btn);
+          target.appendChild(btn);
         });
       }
 
-      // Adapt dashboard section priority order while preserving access to everything
-      const stack = document.getElementById("homeAdaptiveStack");
+      populateHubGrid(hubGrid, hubOrder.slice(0, 3));
+      populateHubGrid(hubGridMore, hubOrder.slice(3, 6));
+
       const secCheckIn = document.getElementById("homeCheckInSection");
       const secHubs = document.getElementById("homeHubsSection");
+      const secHubsMore = document.getElementById("homeHubsSectionMore");
       const secLibrary = document.getElementById("homeLibrarySection");
       const libraryHeading = document.getElementById("libraryHeading");
       const hubsHeading = document.getElementById("hubsHeading");
+      const hubsHeadingMore = document.getElementById("hubsHeadingMore");
 
-      if (stack && secCheckIn && secHubs && secLibrary) {
-        if (profile.primaryPathway === "cognitive") {
-          hubsHeading.textContent = "Recommended First · Cognitive & Routines";
-          libraryHeading.textContent = "More Guided Exercises";
-          stack.appendChild(secHubs);
-          stack.appendChild(secCheckIn);
-          stack.appendChild(secLibrary);
-        } else if (profile.primaryPathway === "mobility") {
-          libraryHeading.textContent = "Recommended First · Mobility & Exercise";
-          hubsHeading.textContent = "Daily Support & Tracking";
-          stack.appendChild(secLibrary);
-          stack.appendChild(secCheckIn);
-          stack.appendChild(secHubs);
+      if (hubsHeadingMore) hubsHeadingMore.textContent = "More Support Tools";
+      let stepDefs = [];
+      if (profile.primaryPathway === "cognitive") {
+        if (hubsHeading) hubsHeading.textContent = "Recommended First · Cognitive & Routines";
+        if (libraryHeading) libraryHeading.textContent = "More Guided Exercises";
+        stepDefs = [
+          { el: secHubs, title: "Cognitive & Support" },
+          { el: secCheckIn, title: "Daily Check-In" },
+          { el: secHubsMore, title: "More Support" },
+          { el: secLibrary, title: "Exercise Library" }
+        ];
+      } else if (profile.primaryPathway === "mobility") {
+        if (libraryHeading) libraryHeading.textContent = "Recommended First · Mobility & Exercise";
+        if (hubsHeading) hubsHeading.textContent = "Daily Support & Tracking";
+        stepDefs = [
+          { el: secLibrary, title: "Exercise Library" },
+          { el: secCheckIn, title: "Daily Check-In" },
+          { el: secHubs, title: "Support & Tracking" },
+          { el: secHubsMore, title: "More Support" }
+        ];
+      } else {
+        if (hubsHeading) hubsHeading.textContent = "Care & Daily Support";
+        if (libraryHeading) libraryHeading.textContent = "Exercise Library";
+        stepDefs = [
+          { el: secCheckIn, title: "Daily Check-In" },
+          { el: secHubs, title: "Support Tools" },
+          { el: secHubsMore, title: "More Support" },
+          { el: secLibrary, title: "Exercise Library" }
+        ];
+      }
+
+      if (window.WelloraStepper) {
+        const navEl = document.querySelector(".bottom-nav");
+        const scrollEl = document.querySelector(".screen > .app-shell");
+        if (!window._homeStepper) {
+          window._homeStepper = window.WelloraStepper.create({
+            steps: stepDefs.filter(function (s) { return Boolean(s.el); }),
+            scrollEl: scrollEl,
+            insertBefore: navEl,
+            ariaLabel: "Home sections"
+          });
         } else {
-          hubsHeading.textContent = "Care & Daily Support";
-          libraryHeading.textContent = "Exercise Library";
-          stack.appendChild(secCheckIn);
-          stack.appendChild(secLibrary);
-          stack.appendChild(secHubs);
+          window._homeStepper.setSteps(stepDefs.filter(function (s) { return Boolean(s.el); }), true);
         }
       }
 

@@ -1710,3 +1710,166 @@ body.care-modal-open {
   font-variant-numeric: tabular-nums;
 }
 
+/* Shared step-by-step bottom Back / Title / Next bar */
+.wellora-step-bar {
+  display: grid;
+  grid-template-columns: minmax(92px, auto) minmax(0, 1fr) minmax(92px, auto);
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  width: 100%;
+  padding: 10px 14px;
+  background: #fcfbf9;
+  border-top: 1px solid #e6d6c8;
+  z-index: 95;
+}
+
+.wellora-step-bar[hidden] {
+  display: none !important;
+}
+
+.wellora-step-btn {
+  min-height: 48px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 0.94rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.wellora-step-btn svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.wellora-step-btn--prev {
+  border: 1.5px solid #d7c5b7;
+  background: #ffffff;
+  color: #1a1512;
+}
+
+.wellora-step-btn--prev:hover:not(:disabled),
+.wellora-step-btn--prev:focus-visible:not(:disabled) {
+  border-color: #b44312;
+  background: #fff7f1;
+  outline: none;
+}
+
+.wellora-step-btn--next {
+  border: 1.5px solid #b44312;
+  background: #b44312;
+  color: #ffffff;
+}
+
+.wellora-step-btn--next:hover:not(:disabled),
+.wellora-step-btn--next:focus-visible:not(:disabled) {
+  background: #9a3412;
+  border-color: #9a3412;
+  outline: none;
+}
+
+.wellora-step-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.wellora-step-center {
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 1px;
+  padding: 0 4px;
+}
+
+.wellora-step-title {
+  display: block;
+  width: 100%;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #1a1512;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wellora-step-count {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #8d4825;
+  font-variant-numeric: tabular-nums;
+}
+
+.has-wellora-stepper {
+  padding-bottom: 20px !important;
+}
+
+@media (max-width: 767px) {
+  .screen > .app-shell.has-wellora-stepper,
+  .screen > .content.has-wellora-stepper,
+  .shell > .app > .main.has-wellora-stepper {
+    padding-bottom: 20px !important;
+  }
+
+  .wellora-step-bar {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 8px;
+    padding: 9px 10px;
+  }
+
+  .wellora-step-btn {
+    min-height: 46px;
+    padding: 8px 12px;
+    font-size: 0.88rem;
+  }
+}
+
+.wellora-step-subpager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  margin-top: 8px;
+  border-top: 1px solid #efe3d8;
+}
+
+.wellora-step-subpager[hidden] {
+  display: none !important;
+}
+
+.wellora-step-subpager button {
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1.5px solid #d7c5b7;
+  background: #ffffff;
+  color: #1a1512;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.wellora-step-subpager button:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.wellora-step-subpager span {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #52443a;
+  font-variant-numeric: tabular-nums;
+}
+
+

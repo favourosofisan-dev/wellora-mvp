@@ -269,17 +269,16 @@
           </div>
         </header>
 
-        <p class="care-notice">
-          These activities are designed for calm everyday engagement, familiar routines, and gentle mental exercise. They are not medical tests or dementia treatments.
-        </p>
-
-        <section class="section-block" aria-labelledby="routineHeading">
+        <section class="section-block" id="cogRoutineStep" aria-labelledby="routineHeading">
+          <p class="care-notice" style="margin:0 0 10px;">
+            Calm everyday engagement at your own pace — not medical tests or dementia treatments.
+          </p>
           <h2 id="routineHeading">Daily Familiar Routine</h2>
           <p class="section-intro" id="routineStatus">Check off each simple step at your own pace today.</p>
           <div class="routine-list" id="routineList"></div>
         </section>
 
-        <section class="section-block" aria-labelledby="matchHeading">
+        <section class="section-block" id="cogMatchStep" aria-labelledby="matchHeading" hidden>
           <h2 id="matchHeading">Calm Memory Card Match</h2>
           <p class="section-intro">Tap two cards at a time to find matching everyday words. Take your time — there is no timer.</p>
           <div class="memory-grid" id="memoryGrid" aria-label="Memory matching board"></div>
@@ -289,7 +288,7 @@
           </div>
         </section>
 
-        <section class="section-block" aria-labelledby="recallHeading">
+        <section class="section-block" id="cogRecallStep" aria-labelledby="recallHeading" hidden>
           <h2 id="recallHeading">Everyday Word &amp; Category Recall</h2>
           <p class="section-intro">A gentle thinking prompt to enjoy anytime.</p>
           <p class="recall-question" id="recallQuestion"></p>
@@ -300,7 +299,7 @@
           </div>
         </section>
 
-        <section class="section-block" aria-labelledby="libraryLinkHeading">
+        <section class="section-block" id="cogMovementStep" aria-labelledby="libraryLinkHeading" hidden>
           <h2 id="libraryLinkHeading">Guided Movement &amp; Focus</h2>
           <p class="section-intro">Explore Wellora's guided video and step-by-step exercises for cognitive function.</p>
           <button class="care-btn-primary" type="button" id="openCognitiveCategoryBtn">Open Cognitive Function Exercises</button>
@@ -366,6 +365,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
   <script src="wellora-care.js"></script>
+  <script src="wellora-stepper.js"></script>
   <script src="wellora-flow.js"></script>
   <script src="translations.js"></script>
   <script>
@@ -573,6 +573,22 @@
     }
 
     init();
+  </script>
+  <script>
+    (function () {
+      if (!window.WelloraStepper) return;
+      window._cognitiveStepper = window.WelloraStepper.create({
+        scrollEl: document.querySelector(".screen > .app-shell"),
+        insertBefore: document.querySelector(".screen > .bottom-nav"),
+        ariaLabel: "Cognitive wellness steps",
+        steps: [
+          { el: document.getElementById("cogRoutineStep"), title: "Daily Routine" },
+          { el: document.getElementById("cogMatchStep"), title: "Memory Match" },
+          { el: document.getElementById("cogRecallStep"), title: "Word Recall" },
+          { el: document.getElementById("cogMovementStep"), title: "Guided Exercises" }
+        ]
+      });
+    })();
   </script>
   <script src="legal-footer.js"></script>
   <script src="wellora-guide.js"></script>

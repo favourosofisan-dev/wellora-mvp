@@ -245,38 +245,38 @@
           </div>
         </header>
 
-        <p class="care-notice">
-          This list is a personal reminder aid stored only on this device for your account. It is not shared with Wellora AI. Always follow your doctor's or pharmacist's instructions — Wellora never prescribes or changes medications.
-        </p>
-
-        <form class="med-form" id="medForm">
-          <h2 id="medFormTitle">Add a reminder</h2>
-          <input type="hidden" id="medIdInput">
-          <div class="med-field">
-            <label for="medLabelInput">Reminder label</label>
-            <input class="care-text-input" type="text" id="medLabelInput" maxlength="80" placeholder="For example: Morning tablets or Vitamin D" required>
-          </div>
-          <div class="med-field">
-            <label for="medTimeInput">Preferred time</label>
-            <input class="care-text-input" type="time" id="medTimeInput" value="09:00">
-          </div>
-          <div class="med-field">
-            <label for="medNoteInput">Helpful note (optional)</label>
-            <input class="care-text-input" type="text" id="medNoteInput" maxlength="140" placeholder="For example: Take with breakfast">
-          </div>
-          <p class="care-error" id="medError" role="alert" hidden></p>
-          <div class="med-actions">
-            <button class="care-btn-primary" type="submit" id="medSaveBtn" style="flex: 1;">Save Reminder</button>
-            <button class="med-btn" type="button" id="medCancelEditBtn" hidden>Cancel Edit</button>
-          </div>
-        </form>
-
-        <section aria-labelledby="todayMedsHeading">
-          <h2 id="todayMedsHeading" class="hub-section-heading" style="margin-top: 4px;">Today's Schedule</h2>
+        <section id="medScheduleStep" aria-labelledby="todayMedsHeading" style="display:grid;gap:14px;">
+          <p class="care-notice" style="margin:0;">
+            This personal reminder aid is stored only on this device for your account and is not shared with Wellora AI. Always follow your doctor's or pharmacist's instructions.
+          </p>
+          <h2 id="todayMedsHeading" class="hub-section-heading" style="margin-top: 2px;">Today's Schedule</h2>
           <div class="med-list" id="medList"></div>
+          <button class="care-btn-secondary" type="button" id="openMovementRemindersBtn">Open Daily Movement Reminders</button>
         </section>
 
-        <button class="care-btn-secondary" type="button" id="openMovementRemindersBtn">Open Daily Movement Reminders</button>
+        <section id="medFormStep" hidden>
+          <form class="med-form" id="medForm">
+            <h2 id="medFormTitle">Add a reminder</h2>
+            <input type="hidden" id="medIdInput">
+            <div class="med-field">
+              <label for="medLabelInput">Reminder label</label>
+              <input class="care-text-input" type="text" id="medLabelInput" maxlength="80" placeholder="For example: Morning tablets or Vitamin D" required>
+            </div>
+            <div class="med-field">
+              <label for="medTimeInput">Preferred time</label>
+              <input class="care-text-input" type="time" id="medTimeInput" value="09:00">
+            </div>
+            <div class="med-field">
+              <label for="medNoteInput">Helpful note (optional)</label>
+              <input class="care-text-input" type="text" id="medNoteInput" maxlength="140" placeholder="For example: Take with breakfast">
+            </div>
+            <p class="care-error" id="medError" role="alert" hidden></p>
+            <div class="med-actions">
+              <button class="care-btn-primary" type="submit" id="medSaveBtn" style="flex: 1;">Save Reminder</button>
+              <button class="med-btn" type="button" id="medCancelEditBtn" hidden>Cancel Edit</button>
+            </div>
+          </form>
+        </section>
       </div>
 
       <nav class="bottom-nav" aria-label="Primary navigation">
@@ -338,6 +338,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
   <script src="wellora-care.js"></script>
+  <script src="wellora-stepper.js"></script>
   <script src="wellora-flow.js"></script>
   <script src="translations.js"></script>
   <script>
@@ -384,7 +385,7 @@
       if (!meds.length) {
         const empty = document.createElement("div");
         empty.className = "med-empty";
-        empty.textContent = "No medication reminders added yet. Use the form above whenever you would like to add one.";
+        empty.textContent = "No medication reminders added yet. Tap Next below whenever you would like to add one.";
         medList.appendChild(empty);
         return;
       }
@@ -432,8 +433,8 @@
           medNoteInput.value = med.note || "";
           medFormTitle.textContent = "Edit reminder";
           medCancelEditBtn.hidden = false;
-          medLabelInput.focus();
-          window.scrollTo({ top: 0, behavior: "smooth" });
+          if (medStepper) medStepper.goTo(1);
+          window.setTimeout(function () { medLabelInput.focus(); }, 60);
         });
 
         const removeBtn = document.createElement("button");
@@ -471,9 +472,13 @@
       });
       resetForm();
       renderMeds();
+      if (medStepper) medStepper.goTo(0);
     });
 
-    medCancelEditBtn.addEventListener("click", resetForm);
+    medCancelEditBtn.addEventListener("click", function () {
+      resetForm();
+      if (medStepper) medStepper.goTo(0);
+    });
 
     function attachNav() {
       document.getElementById("backButton").addEventListener("click", function () {
@@ -496,6 +501,19 @@
       currentUser = data.user;
       care.applyCalmMode(currentUser);
       renderMeds();
+    }
+
+    let medStepper = null;
+    if (window.WelloraStepper) {
+      medStepper = window.WelloraStepper.create({
+        scrollEl: document.querySelector(".screen > .app-shell"),
+        insertBefore: document.querySelector(".screen > .bottom-nav"),
+        ariaLabel: "Medication reminder steps",
+        steps: [
+          { el: document.getElementById("medScheduleStep"), title: "Today's Schedule" },
+          { el: document.getElementById("medFormStep"), title: "Add a Reminder" }
+        ]
+      });
     }
 
     init();

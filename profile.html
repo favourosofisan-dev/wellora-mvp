@@ -660,7 +660,7 @@
           <div class="topbar-side" aria-hidden="true"></div>
         </header>
 
-        <section class="hero">
+        <section class="hero" id="profileHeroStep">
           <div class="avatar-wrap">
             <div class="avatar-shell" aria-hidden="true">
               <svg class="avatar-placeholder-icon" viewBox="0 0 24 24">
@@ -679,9 +679,10 @@
 
           <h2 class="profile-name" id="profileName">Margaret Thompson</h2>
           <p class="profile-email" id="profileEmail">margaret@example.com</p>
+          <p style="margin:14px auto 0;max-width:290px;font-size:0.95rem;color:#6f5f54;line-height:1.5;">Use Next below to review your care pathway, personal details, preferences, or account options.</p>
         </section>
 
-        <section class="section" id="care-pathway" aria-labelledby="carePathwayTitle">
+        <section class="section" id="care-pathway" aria-labelledby="carePathwayTitle" hidden>
           <div class="section-head">
             <h2 id="carePathwayTitle">My Care Pathway</h2>
             <button class="edit-chip" type="button" id="changePathwayButton">Change Pathway</button>
@@ -716,7 +717,7 @@
           <p class="care-notice" id="carePathwayStatus" hidden style="margin-top: 8px;"></p>
         </section>
 
-        <section class="section" aria-labelledby="detailsTitle">
+        <section class="section" id="profileDetailsStep" aria-labelledby="detailsTitle" hidden>
           <div class="section-head">
             <h2 id="detailsTitle" data-i18n="yourDetails">Your Details</h2>
             <button class="edit-chip" type="button" id="editDetailsButton" data-i18n="edit">Edit</button>
@@ -776,7 +777,7 @@
           </div>
         </section>
 
-        <section class="section" aria-labelledby="preferencesTitle">
+        <section class="section" id="profilePrefsStep" aria-labelledby="preferencesTitle" hidden>
           <div class="section-head">
             <h2 id="preferencesTitle" data-i18n="preferences">Preferences</h2>
           </div>
@@ -814,7 +815,7 @@
           </div>
         </section>
 
-        <section class="account-block" aria-labelledby="accountTitle">
+        <section class="account-block" id="profileAccountStep" aria-labelledby="accountTitle" hidden>
           <div class="section-head">
             <h2 id="accountTitle" data-i18n="account">Account</h2>
           </div>
@@ -895,20 +896,21 @@
 
       <div class="care-modal-view" id="pathwayEditView">
         <div class="care-modal-body" id="pathwayEditBody">
-          <div>
-            <p class="detail-label" style="margin: 0 0 8px;">1. Select your primary pathway</p>
+          <div id="modalStepPrimary">
+            <p class="detail-label" style="margin: 0 0 8px;">Select your primary pathway</p>
             <div class="care-option-list" id="modalPrimaryList"></div>
           </div>
-          <div>
-            <p class="detail-label" style="margin: 0 0 8px;">2. Secondary interests (optional)</p>
+          <div id="modalStepSecondary" hidden>
+            <p class="detail-label" style="margin: 0 0 8px;">Secondary interests (optional)</p>
             <div class="care-option-list" id="modalSecondaryList"></div>
           </div>
-          <div>
-            <p class="detail-label" style="margin: 0 0 8px;">3. Activity preferences</p>
+          <div id="modalStepActivities" hidden>
+            <p class="detail-label" style="margin: 0 0 8px;">Activity preferences</p>
             <div class="care-option-list" id="modalActivitiesList"></div>
           </div>
           <p class="care-error" id="pathwayModalError" hidden></p>
         </div>
+        <div id="modalStepperBar"></div>
         <div class="care-modal-footer">
           <button class="care-btn-primary" type="button" id="reviewPathwayBtn">Review Change</button>
         </div>
@@ -939,6 +941,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
   <script src="wellora-care.js"></script>
+  <script src="wellora-stepper.js"></script>
   <script src="wellora-flow.js"></script>
   <script src="translations.js"></script>
   <script>
@@ -1308,6 +1311,8 @@
       document.body.classList.remove("care-modal-open");
     }
 
+    let modalStepper = null;
+
     function openPathwayModal() {
       const cp = care.getCareProfile(currentAuthUser);
       draftPathway = {
@@ -1323,6 +1328,26 @@
       document.body.classList.add("care-modal-open");
       const editBody = document.getElementById("pathwayEditBody");
       if (editBody) editBody.scrollTop = 0;
+      if (window.WelloraStepper) {
+        if (!modalStepper) {
+          modalStepper = window.WelloraStepper.create({
+            scrollEl: editBody,
+            mountInto: document.getElementById("modalStepperBar"),
+            ariaLabel: "Change pathway steps",
+            steps: [
+              { el: document.getElementById("modalStepPrimary"), title: "Primary Pathway" },
+              { el: document.getElementById("modalStepSecondary"), title: "Other Interests" },
+              { el: document.getElementById("modalStepActivities"), title: "Activity Style" }
+            ],
+            onChange: function (idx, total) {
+              if (reviewPathwayBtn) reviewPathwayBtn.hidden = idx < total - 1;
+            }
+          });
+        } else {
+          modalStepper.goTo(0, true);
+          if (reviewPathwayBtn) reviewPathwayBtn.hidden = true;
+        }
+      }
     }
 
     if (changePathwayButton) changePathwayButton.addEventListener("click", openPathwayModal);
@@ -1386,6 +1411,27 @@
     window.addEventListener("wellora:languagechange", applyProfileTranslations);
 
     requireUser();
+  </script>
+  <script>
+    (function () {
+      if (!window.WelloraStepper) return;
+      const contentEl = document.querySelector(".screen > .content");
+      const navEl = document.querySelector(".screen > .bottom-nav");
+      const startIndex = window.location.hash === "#care-pathway" ? 1 : 0;
+      window._profileStepper = window.WelloraStepper.create({
+        scrollEl: contentEl,
+        insertBefore: navEl,
+        initialIndex: startIndex,
+        ariaLabel: "Profile steps",
+        steps: [
+          { el: document.getElementById("profileHeroStep"), title: "Your Profile" },
+          { el: document.getElementById("care-pathway"), title: "My Care Pathway" },
+          { el: document.getElementById("profileDetailsStep"), title: "Your Details" },
+          { el: document.getElementById("profilePrefsStep"), title: "Preferences" },
+          { el: document.getElementById("profileAccountStep"), title: "Account & Links" }
+        ]
+      });
+    })();
   </script>
   <script src="legal-footer.js"></script>
   <script src="wellora-guide.js"></script>

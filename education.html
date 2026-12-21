@@ -43,7 +43,8 @@
 
     .screen {
       width: min(100%, 820px);
-      min-height: calc(100dvh - 18px);
+      height: calc(100dvh - 18px);
+      max-height: calc(100dvh - 18px);
       background: #ffffff;
       border: 1px solid var(--border);
       border-radius: 24px;
@@ -54,8 +55,10 @@
 
     .app-shell {
       flex: 1;
-      padding: 16px 18px 118px;
+      min-height: 0;
+      padding: 16px 18px 20px;
       overflow-y: auto;
+      overscroll-behavior: contain;
     }
 
     .topbar {
@@ -287,24 +290,20 @@
     }
 
     .bottom-nav {
-      position: fixed;
-      left: 50%;
-      bottom: max(10px, env(safe-area-inset-bottom, 0px));
-      transform: translateX(-50%);
-      width: min(calc(100% - 16px), 804px);
-      z-index: 200;
+      position: relative;
+      flex-shrink: 0;
+      width: 100%;
+      z-index: 20;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 6px;
-      padding: 8px;
-      background: rgba(255, 255, 255, 0.97);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      box-shadow: 0 10px 26px rgba(26, 21, 18, 0.12);
+      padding: 8px 12px calc(env(safe-area-inset-bottom, 0px) + 10px);
+      background: rgba(255, 252, 248, 0.98);
+      border-top: 1px solid var(--border);
     }
 
     .nav-item {
-      min-height: 52px;
+      min-height: 50px;
       border-radius: 12px;
       display: flex;
       flex-direction: column;
@@ -320,6 +319,20 @@
     .nav-item.active {
       background: #fff3eb;
       color: var(--accent);
+    }
+
+    @media (max-width: 767px) {
+      .page { padding: 0; }
+      .screen {
+        width: 100%;
+        height: 100dvh;
+        max-height: 100dvh;
+        border: 0;
+        border-radius: 0;
+      }
+      .app-shell {
+        padding: calc(env(safe-area-inset-top, 0px) + 12px) 16px 18px;
+      }
     }
   </style>
 </head>
@@ -357,10 +370,44 @@
 
         <p class="bottom-disclaimer">These guides share everyday senior wellness information only. They do not diagnose conditions or replace advice from your doctor, nurse, or pharmacist.</p>
       </div>
+
+      <div id="eduBrowseStepBar" class="wellora-step-bar" role="navigation" aria-label="Library pages">
+        <button type="button" id="eduPrevPageBtn" class="wellora-step-btn wellora-step-btn--prev" aria-label="Previous guides page">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+          <span>Back</span>
+        </button>
+        <div class="wellora-step-center" aria-live="polite">
+          <span class="wellora-step-title" id="eduPageTitle">Educational Guides</span>
+          <span class="wellora-step-count" id="eduPageCount">1 of 1</span>
+        </div>
+        <button type="button" id="eduNextPageBtn" class="wellora-step-btn wellora-step-btn--next" aria-label="Next guides page">
+          <span>Next</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg>
+        </button>
+      </div>
+
+      <nav class="bottom-nav" aria-label="Main navigation">
+        <a href="home.html" class="nav-item">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+          <span>Home</span>
+        </a>
+        <a href="progress.html" class="nav-item">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+          <span>Progress</span>
+        </a>
+        <a href="ai-chat.html" class="nav-item">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+          <span>Ask AI</span>
+        </a>
+        <a href="profile.html" class="nav-item">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+          <span>Profile</span>
+        </a>
+      </nav>
     </main>
   </div>
 
-  <!-- Scrollable Reader Modal -->
+  <!-- Step-by-Step Reader Modal -->
   <div id="readerBackdrop" class="care-modal-backdrop" hidden>
     <div class="care-modal" role="dialog" aria-modal="true" aria-labelledby="readerTitle" style="max-width: 620px;">
       <div class="care-modal-header">
@@ -372,29 +419,34 @@
       </div>
 
       <div id="readerBody" class="care-modal-body">
-        <div class="speech-bar">
-          <button id="speakPlayBtn" type="button" class="care-link-btn care-link-btn--primary">Read Aloud</button>
-          <button id="speakPauseBtn" type="button" class="care-link-btn" hidden>Pause</button>
-          <button id="speakStopBtn" type="button" class="care-link-btn" hidden>Stop</button>
-          <span id="speechStatus" class="speech-status"></span>
-        </div>
-
-        <section class="ai-tip-card" aria-live="polite">
-          <div class="ai-tip-head">
-            <p class="ai-tip-kicker">For Your Pathway</p>
-            <button id="refreshGuideTipBtn" type="button" class="care-link-btn" style="min-height:36px;padding:4px 10px;font-size:0.8rem;">Refresh</button>
+        <div id="readerOverviewStep" style="display:grid;gap:12px;">
+          <div class="speech-bar">
+            <button id="speakPlayBtn" type="button" class="care-link-btn care-link-btn--primary">Read Aloud</button>
+            <button id="speakPauseBtn" type="button" class="care-link-btn" hidden>Pause</button>
+            <button id="speakStopBtn" type="button" class="care-link-btn" hidden>Stop</button>
+            <span id="speechStatus" class="speech-status"></span>
           </div>
-          <p id="guideAiTipText" class="ai-tip-body">Personalizing a short tip based on your care pathway...</p>
-          <p id="guideAiTipMeta" class="ai-tip-meta"></p>
-        </section>
+
+          <section class="ai-tip-card" aria-live="polite">
+            <div class="ai-tip-head">
+              <p class="ai-tip-kicker">For Your Pathway</p>
+              <button id="refreshGuideTipBtn" type="button" class="care-link-btn" style="min-height:36px;padding:4px 10px;font-size:0.8rem;">Refresh</button>
+            </div>
+            <p id="guideAiTipText" class="ai-tip-body">Personalizing a short tip based on your care pathway...</p>
+            <p id="guideAiTipMeta" class="ai-tip-meta"></p>
+          </section>
+          <p id="readerOverviewSummary" style="margin:0;font-size:0.98rem;line-height:1.58;color:#3a2f29;"></p>
+        </div>
 
         <div id="readerSections" style="display:grid;gap:14px;"></div>
 
-        <div class="takeaways-box">
+        <div class="takeaways-box" id="readerTakeawaysStep" hidden>
           <h3>Key Takeaways</h3>
           <ul id="readerTakeaways"></ul>
         </div>
       </div>
+
+      <div id="readerStepBar"></div>
 
       <div class="care-modal-footer">
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -405,28 +457,10 @@
     </div>
   </div>
 
-  <nav class="bottom-nav" aria-label="Main navigation">
-    <a href="home.html" class="nav-item">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
-      <span>Home</span>
-    </a>
-    <a href="progress.html" class="nav-item">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
-      <span>Progress</span>
-    </a>
-    <a href="ai-chat.html" class="nav-item">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
-      <span>Ask AI</span>
-    </a>
-    <a href="profile.html" class="nav-item">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-      <span>Profile</span>
-    </a>
-  </nav>
-
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
   <script src="wellora-care.js"></script>
+  <script src="wellora-stepper.js"></script>
   <script src="wellora-library.js"></script>
   <script src="pwa.js"></script>
   <script src="wellora-guide.js"></script>
@@ -456,9 +490,23 @@
       const speakStopBtn = document.getElementById("speakStopBtn");
       const speechStatus = document.getElementById("speechStatus");
 
+      const eduPrevPageBtn = document.getElementById("eduPrevPageBtn");
+      const eduNextPageBtn = document.getElementById("eduNextPageBtn");
+      const eduPageTitle = document.getElementById("eduPageTitle");
+      const eduPageCount = document.getElementById("eduPageCount");
+      const eduScrollEl = document.querySelector(".screen > .app-shell");
+      const readerOverviewStep = document.getElementById("readerOverviewStep");
+      const readerOverviewSummary = document.getElementById("readerOverviewSummary");
+      const readerTakeawaysStep = document.getElementById("readerTakeawaysStep");
+      const readerStepBar = document.getElementById("readerStepBar");
+      const GUIDES_PER_PAGE = 3;
+
       let activeUser = null;
       let activeTopic = "all";
       let activeGuide = null;
+      let guidePageIndex = 0;
+      let totalGuidePages = 1;
+      let readerStepper = null;
       let speechSupported = typeof window.speechSynthesis !== "undefined" && typeof window.SpeechSynthesisUtterance !== "undefined";
       let isPaused = false;
 
@@ -476,6 +524,7 @@
           btn.textContent = topic.id === "saved" ? ("Saved (" + savedCount + ")") : topic.label;
           btn.addEventListener("click", function () {
             activeTopic = topic.id;
+            guidePageIndex = 0;
             renderFilters();
             renderGuides();
           });
@@ -521,6 +570,12 @@
         guideListEl.innerHTML = "";
 
         if (!items.length) {
+          totalGuidePages = 1;
+          guidePageIndex = 0;
+          eduPageTitle.textContent = "Educational Guides";
+          eduPageCount.textContent = "0 of 0";
+          eduPrevPageBtn.disabled = true;
+          eduNextPageBtn.disabled = true;
           const empty = document.createElement("div");
           empty.className = "empty-state";
           empty.textContent = activeTopic === "saved"
@@ -530,7 +585,19 @@
           return;
         }
 
-        items.forEach(function (guide) {
+        totalGuidePages = Math.max(1, Math.ceil(items.length / GUIDES_PER_PAGE));
+        if (guidePageIndex >= totalGuidePages) guidePageIndex = totalGuidePages - 1;
+        if (guidePageIndex < 0) guidePageIndex = 0;
+
+        const startIdx = guidePageIndex * GUIDES_PER_PAGE;
+        const pageItems = items.slice(startIdx, startIdx + GUIDES_PER_PAGE);
+
+        eduPageTitle.textContent = activeTopic === "saved" ? "Saved Guides" : "Educational Guides";
+        eduPageCount.textContent = (guidePageIndex + 1) + " of " + totalGuidePages;
+        eduPrevPageBtn.disabled = guidePageIndex <= 0;
+        eduNextPageBtn.disabled = guidePageIndex >= totalGuidePages - 1;
+
+        pageItems.forEach(function (guide) {
           const isSaved = savedIds.indexOf(guide.id) !== -1;
           const isPathwayMatch = guide.pathways[0] === cp.primaryPathway;
           const row = document.createElement("article");
@@ -690,11 +757,17 @@
         stopSpeech();
         readerTopic.textContent = guide.topic + " · " + guide.readMinutes + " min read";
         readerTitle.textContent = guide.title;
+        if (readerOverviewSummary) readerOverviewSummary.textContent = guide.summary;
         readerSections.innerHTML = "";
+
+        const readerSteps = [
+          { el: readerOverviewStep, title: "Summary & Tip" }
+        ];
 
         guide.sections.forEach(function (sec) {
           const div = document.createElement("div");
           div.className = "reader-section";
+          div.hidden = true;
           const h3 = document.createElement("h3");
           h3.textContent = sec.heading;
           const p = document.createElement("p");
@@ -702,6 +775,7 @@
           div.appendChild(h3);
           div.appendChild(p);
           readerSections.appendChild(div);
+          readerSteps.push({ el: div, title: sec.heading });
         });
 
         readerTakeaways.innerHTML = "";
@@ -710,12 +784,29 @@
           li.textContent = t;
           readerTakeaways.appendChild(li);
         });
+        readerSteps.push({ el: readerTakeawaysStep, title: "Key Takeaways" });
 
         updateReaderBookmarkButton();
         readerAskAiBtn.href = "ai-chat.html?prompt=" + encodeURIComponent("Can you give me simple extra tips about \"" + guide.title + "\"?");
         readerBackdrop.hidden = false;
         document.body.classList.add("care-modal-open");
         readerBody.scrollTop = 0;
+
+        if (window.WelloraStepper) {
+          if (readerStepper) {
+            readerStepper.setSteps(readerSteps, false);
+          } else {
+            readerStepper = window.WelloraStepper.create({
+              scrollEl: readerBody,
+              mountInto: readerStepBar,
+              ariaLabel: "Guide pages",
+              steps: readerSteps,
+              onChange: function () {
+                stopSpeech();
+              }
+            });
+          }
+        }
 
         if (!speechSupported) {
           speakPlayBtn.disabled = true;
@@ -731,7 +822,29 @@
         activeGuide = null;
       }
 
-      searchInput.addEventListener("input", renderGuides);
+      if (eduPrevPageBtn) {
+        eduPrevPageBtn.addEventListener("click", function () {
+          if (guidePageIndex > 0) {
+            guidePageIndex -= 1;
+            renderGuides();
+            if (eduScrollEl) eduScrollEl.scrollTop = 0;
+          }
+        });
+      }
+      if (eduNextPageBtn) {
+        eduNextPageBtn.addEventListener("click", function () {
+          if (guidePageIndex < totalGuidePages - 1) {
+            guidePageIndex += 1;
+            renderGuides();
+            if (eduScrollEl) eduScrollEl.scrollTop = 0;
+          }
+        });
+      }
+
+      searchInput.addEventListener("input", function () {
+        guidePageIndex = 0;
+        renderGuides();
+      });
       closeReaderBtn.addEventListener("click", closeReader);
       readerBackdrop.addEventListener("click", function (e) {
         if (e.target === readerBackdrop) closeReader();

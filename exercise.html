@@ -1688,6 +1688,30 @@
       }
     }
 
+    .shell {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    #appContent {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 auto;
+      min-height: 0;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    #appContent > .main {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+
     @media (max-width: 767px) {
       .page {
         padding: 0;
@@ -1703,16 +1727,18 @@
       }
 
       .content {
-        min-height: 100dvh;
+        min-height: 0;
+        height: 100%;
       }
 
       .header {
         top: 0;
-        padding-top: calc(env(safe-area-inset-top, 0px) + 22px);
+        flex-shrink: 0;
+        padding-top: calc(env(safe-area-inset-top, 0px) + 14px);
       }
 
       .main {
-        padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 32px);
+        padding-bottom: 20px;
       }
     }
   </style>
@@ -1737,55 +1763,60 @@
         </header>
 
         <section class="main">
-          <!-- Guided 3-step indicator so elders never skip setup or instructions -->
-          <nav class="wizard-stepper" aria-label="Exercise steps">
-            <button type="button" class="wizard-step-tab is-active" id="stepTab1" data-step="1">
-              <span class="wizard-step-badge">1</span>
-              <span>Set Time</span>
-            </button>
-            <button type="button" class="wizard-step-tab" id="stepTab2" data-step="2">
-              <span class="wizard-step-badge">2</span>
-              <span>Timer Mode</span>
-            </button>
-            <button type="button" class="wizard-step-tab" id="stepTab3" data-step="3">
-              <span class="wizard-step-badge">3</span>
-              <span>Watch &amp; Move</span>
-            </button>
-          </nav>
-
-          <!-- Permanent Header & Video Section across all steps -->
-          <article class="section-card video-permanent-card">
-            <div class="exercise-compact-head">
-              <h2 class="exercise-compact-title" id="exerciseName">Loading exercise...</h2>
-              <div class="meta-row">
-                <span class="meta-pill" id="categoryPill">Category</span>
-                <span class="difficulty-pill" id="difficultyPill">Difficulty</span>
+          <!-- Step 1: Watch Video -->
+          <div id="exerciseVideoStep" style="display:grid;gap:14px;">
+            <article class="section-card video-permanent-card">
+              <div class="exercise-compact-head">
+                <h2 class="exercise-compact-title" id="exerciseName">Loading exercise...</h2>
+                <div class="meta-row">
+                  <span class="meta-pill" id="categoryPill">Category</span>
+                  <span class="difficulty-pill" id="difficultyPill">Difficulty</span>
+                </div>
               </div>
-            </div>
 
-            <div class="section-head">
-              <h3 class="section-title" id="mediaTitle" data-i18n="videoDemo">Video Demo</h3>
-              <span class="meta-label"><span data-i18n="duration">Suggested</span>: <strong id="durationValue">0 sec</strong></span>
-            </div>
+              <div class="section-head">
+                <h3 class="section-title" id="mediaTitle" data-i18n="videoDemo">Video Demo</h3>
+                <span class="meta-label"><span data-i18n="duration">Suggested</span>: <strong id="durationValue">0 sec</strong></span>
+              </div>
 
-            <div class="video-frame" id="videoContainer"></div>
-            <span class="sr-only" id="exerciseIdValue">-</span>
-          </article>
+              <div class="video-frame" id="videoContainer"></div>
+              <span class="sr-only" id="exerciseIdValue">-</span>
+            </article>
+            <p class="translation-note" id="translationNote" aria-live="polite"></p>
+          </div>
 
-          <p class="translation-note" id="translationNote" aria-live="polite"></p>
+          <!-- Step 2: AI Tip & Camera Tracker -->
+          <div id="exerciseAiStep" hidden style="display:grid;gap:14px;">
+            <section class="ai-tip-card" id="exerciseAiTipCard" aria-live="polite" style="margin: 0;">
+              <div class="ai-tip-head">
+                <p class="ai-tip-kicker" id="exerciseAiTipKicker">For Your Pathway</p>
+                <button type="button" class="care-link-btn" id="refreshExerciseTipBtn" style="min-height:36px;padding:4px 10px;font-size:0.8rem;">Refresh Tip</button>
+              </div>
+              <p class="ai-tip-body" id="exerciseAiTipText">Preparing a calm, personalized tip for this movement based on your onboarding choices...</p>
+              <p class="ai-tip-meta" id="exerciseAiTipMeta"></p>
+              <div class="ai-tip-actions">
+                <a href="pose-guide.html" class="care-link-btn care-link-btn--primary" id="openPoseTrackerLink">Open AI Camera Tracker</a>
+                <a href="ai-chat.html" class="care-link-btn" id="askExerciseAiLink">Ask Wellora AI</a>
+              </div>
+            </section>
+          </div>
 
-          <section class="ai-tip-card" id="exerciseAiTipCard" aria-live="polite" style="margin: 0 0 14px;">
-            <div class="ai-tip-head">
-              <p class="ai-tip-kicker" id="exerciseAiTipKicker">For Your Pathway</p>
-              <button type="button" class="care-link-btn" id="refreshExerciseTipBtn" style="min-height:36px;padding:4px 10px;font-size:0.8rem;">Refresh Tip</button>
-            </div>
-            <p class="ai-tip-body" id="exerciseAiTipText">Preparing a calm, personalized tip for this movement based on your onboarding choices...</p>
-            <p class="ai-tip-meta" id="exerciseAiTipMeta"></p>
-            <div class="ai-tip-actions">
-              <a href="pose-guide.html" class="care-link-btn care-link-btn--primary" id="openPoseTrackerLink">Open AI Camera Tracker</a>
-              <a href="ai-chat.html" class="care-link-btn" id="askExerciseAiLink">Ask Wellora AI</a>
-            </div>
-          </section>
+          <!-- Step 3: Exercise Timer Wizard -->
+          <div id="exerciseTimerStep" hidden style="display:grid;gap:14px;">
+            <nav class="wizard-stepper" aria-label="Exercise timer steps">
+              <button type="button" class="wizard-step-tab is-active" id="stepTab1" data-step="1">
+                <span class="wizard-step-badge">1</span>
+                <span>Set Time</span>
+              </button>
+              <button type="button" class="wizard-step-tab" id="stepTab2" data-step="2">
+                <span class="wizard-step-badge">2</span>
+                <span>Timer Mode</span>
+              </button>
+              <button type="button" class="wizard-step-tab" id="stepTab3" data-step="3">
+                <span class="wizard-step-badge">3</span>
+                <span>Move</span>
+              </button>
+            </nav>
 
           <!-- STEP 1: Set Timer -->
           <div class="wizard-panel" id="step1DurationPanel">
@@ -1913,7 +1944,11 @@
                 <button class="timer-button alert" type="button" id="timerStopAlarmButton" disabled data-i18n="stop">Stop</button>
               </div>
             </article>
+          </div>
+          </div>
 
+          <!-- Step 4: Instructions & Read Aloud -->
+          <div id="exerciseInstructionsStep" hidden>
             <article class="section-card">
               <div class="section-head">
                 <h3 class="section-title" data-i18n="stepsHeading">Step-by-Step Instructions</h3>
@@ -1941,7 +1976,7 @@
           <div class="status-card" id="statusMessage" aria-live="polite"></div>
         </section>
 
-        <footer class="footer hidden" id="completeFooter">
+        <footer class="footer hidden" id="completeFooter" style="flex-shrink:0;padding:8px 18px 8px;">
           <button class="complete-button" type="button" id="completeButton">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="12" cy="12" r="9"></circle>
@@ -1950,6 +1985,7 @@
             <span id="completeButtonLabel" data-i18n="complete">Complete</span>
           </button>
         </footer>
+        <div id="exerciseStepBar"></div>
       </div>
 
       <section class="journal-overlay safety-overlay hidden" id="safetyOverlay" aria-hidden="true">
@@ -2084,6 +2120,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
   <script src="wellora-care.js"></script>
+  <script src="wellora-stepper.js"></script>
   <script src="wellora-flow.js"></script>
   <script src="translations.js"></script>
   <script src="legal-footer.js"></script>
@@ -2867,7 +2904,8 @@
         step3ActivePanel.classList.toggle("hidden", targetStep !== 3);
       }
       if (completeFooter) {
-        completeFooter.classList.toggle("hidden", targetStep !== 3);
+        const onTimerPage = !window._exerciseStepper || window._exerciseStepper.getIndex() === 2;
+        completeFooter.classList.toggle("hidden", targetStep !== 3 || !onTimerPage);
       }
 
       const tabs = [
@@ -4012,6 +4050,31 @@
     }
 
     init();
+  </script>
+  <script>
+    (function () {
+      if (!window.WelloraStepper) return;
+      const mainScroll = document.querySelector("#appContent > .main");
+      const barMount = document.getElementById("exerciseStepBar");
+      const footerEl = document.getElementById("completeFooter");
+      window._exerciseStepper = window.WelloraStepper.create({
+        scrollEl: mainScroll,
+        mountInto: barMount,
+        ariaLabel: "Exercise pages",
+        steps: [
+          { el: document.getElementById("exerciseVideoStep"), title: "Watch Video" },
+          { el: document.getElementById("exerciseAiStep"), title: "AI Tip & Camera" },
+          { el: document.getElementById("exerciseTimerStep"), title: "Exercise Timer" },
+          { el: document.getElementById("exerciseInstructionsStep"), title: "Steps & Audio" }
+        ],
+        onChange: function (idx) {
+          if (footerEl) {
+            const timerReady = typeof currentExerciseStep !== "undefined" ? currentExerciseStep === 3 : false;
+            footerEl.classList.toggle("hidden", !(idx === 2 && timerReady));
+          }
+        }
+      });
+    })();
   </script>
   <script src="/pwa.js"></script>
 </body>

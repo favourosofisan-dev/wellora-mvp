@@ -455,51 +455,33 @@
           </div>
         </header>
 
-        <section class="hero">
-          <h2>Stay gently on track.</h2>
-          <p>Pick a daily time and city so Wellora can suggest the right routine for your day.</p>
-        </section>
+        <section id="hydrationTrackerStep" class="panel" style="margin-top:8px;padding:18px;border:1px solid var(--border);border-radius:18px;background:#fcfbf9;display:grid;gap:14px;">
+          <div>
+            <h2 style="margin:0;font-size:1.22rem;font-weight:800;color:#1a1512;">Water Today</h2>
+            <p class="hint" style="margin:4px 0 0;">Tap below each time you enjoy a glass of water.</p>
+          </div>
 
-        <section class="form-card" aria-labelledby="reminderSettingsTitle">
-          <div class="field-row">
-            <div class="field-head">
-              <div>
-                <p class="field-label" id="reminderSettingsTitle">Enable daily reminders</p>
-                <p class="hint">Wellora will send one helpful nudge near your chosen time.</p>
-              </div>
-              <label class="switch" aria-label="Enable daily reminders">
-                <input type="checkbox" id="enabledToggle" checked>
-                <span class="slider"></span>
-              </label>
+          <div style="padding:18px;border-radius:16px;background:#ffffff;border:1px solid var(--border);display:grid;gap:12px;">
+            <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;">
+              <strong id="hydrationCountText" style="font-size:1.26rem;color:#1a1512;">0 of 6 glasses today</strong>
+              <span id="hydrationPercentText" style="font-size:0.95rem;font-weight:800;color:#b44312;">0%</span>
+            </div>
+            <div style="height:12px;border-radius:999px;background:#efe4da;overflow:hidden;">
+              <div id="hydrationProgressBar" style="height:100%;width:0%;background:#b44312;transition:width 0.25s ease;"></div>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;">
+              <button type="button" id="logWaterBtn" class="care-link-btn care-link-btn--primary" style="flex:1 1 160px;min-height:54px;font-size:1rem;">+ Log a Glass</button>
+              <button type="button" id="undoWaterBtn" class="care-link-btn" style="min-height:54px;padding:0 18px;">Undo</button>
             </div>
           </div>
-
-          <div class="field-row">
-            <label class="field-label" for="preferredTime">Preferred time</label>
-            <input class="time-input" type="time" id="preferredTime" value="09:00" step="60">
-            <p class="hint">Default is 9:00 AM. Your browser will use your local time zone.</p>
-          </div>
-
-          <div class="field-row">
-            <label class="field-label" for="cityInput">Your city</label>
-            <input class="input" type="text" id="cityInput" placeholder="Enter your city" autocomplete="address-level2">
-            <p class="hint">We use your city to check the weather before building your reminder.</p>
-          </div>
-
-          <button class="save-button" type="button" id="saveButton">Save Reminder Settings</button>
+          <p class="hint" style="margin:0;">Use Next below to set your hydration schedule, movement nudges, or push alerts.</p>
         </section>
 
-        <section class="preview-card" aria-live="polite">
-          <h3>Preview</h3>
-          <p id="previewText">Your morning reminder will appear here after you save your settings.</p>
-        </section>
-
-        <!-- Hydration Reminders & Daily Water Tracker -->
-        <section class="panel" style="margin-top:16px;padding:18px;border:1px solid var(--border);border-radius:18px;background:#fcfbf9;display:grid;gap:14px;">
+        <section id="hydrationScheduleStep" hidden class="panel" style="margin-top:8px;padding:18px;border:1px solid var(--border);border-radius:18px;background:#fcfbf9;display:grid;gap:14px;">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
             <div>
-              <h2 style="margin:0;font-size:1.12rem;font-weight:800;color:#1a1512;">Hydration Reminders</h2>
-              <p class="hint" style="margin:4px 0 0;">Gentle daytime sips with an easy glass counter.</p>
+              <h2 style="margin:0;font-size:1.18rem;font-weight:800;color:#1a1512;">Hydration Schedule</h2>
+              <p class="hint" style="margin:4px 0 0;">Gentle daytime sips at your chosen pace.</p>
             </div>
             <label class="switch" aria-label="Enable hydration reminders">
               <input type="checkbox" id="hydrationEnabledToggle">
@@ -507,24 +489,10 @@
             </label>
           </div>
 
-          <div style="padding:14px;border-radius:14px;background:#ffffff;border:1px solid var(--border);display:grid;gap:10px;">
-            <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;">
-              <strong id="hydrationCountText" style="font-size:1.16rem;color:#1a1512;">0 of 6 glasses today</strong>
-              <span id="hydrationPercentText" style="font-size:0.86rem;font-weight:800;color:#b44312;">0%</span>
-            </div>
-            <div style="height:10px;border-radius:999px;background:#efe4da;overflow:hidden;">
-              <div id="hydrationProgressBar" style="height:100%;width:0%;background:#b44312;transition:width 0.25s ease;"></div>
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" id="logWaterBtn" class="care-link-btn care-link-btn--primary" style="flex:1 1 160px;">+ Log a Glass</button>
-              <button type="button" id="undoWaterBtn" class="care-link-btn">Undo</button>
-            </div>
-          </div>
-
           <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
             <div class="field-row" style="margin:0;">
               <label class="field-label" for="hydrationInterval">Remind every</label>
-              <select id="hydrationInterval" class="input" style="min-height:46px;">
+              <select id="hydrationInterval" class="input" style="min-height:48px;">
                 <option value="1">1 hour</option>
                 <option value="2" selected>2 hours</option>
                 <option value="3">3 hours</option>
@@ -533,7 +501,7 @@
             </div>
             <div class="field-row" style="margin:0;">
               <label class="field-label" for="hydrationGoal">Daily glass goal</label>
-              <select id="hydrationGoal" class="input" style="min-height:46px;">
+              <select id="hydrationGoal" class="input" style="min-height:48px;">
                 <option value="4">4 glasses</option>
                 <option value="6" selected>6 glasses</option>
                 <option value="8">8 glasses</option>
@@ -542,7 +510,7 @@
             </div>
             <div class="field-row" style="margin:0;">
               <label class="field-label" for="hydrationStartHour">Start hour</label>
-              <select id="hydrationStartHour" class="input" style="min-height:46px;">
+              <select id="hydrationStartHour" class="input" style="min-height:48px;">
                 <option value="7">7:00 AM</option>
                 <option value="8" selected>8:00 AM</option>
                 <option value="9">9:00 AM</option>
@@ -551,7 +519,7 @@
             </div>
             <div class="field-row" style="margin:0;">
               <label class="field-label" for="hydrationEndHour">Quiet after</label>
-              <select id="hydrationEndHour" class="input" style="min-height:46px;">
+              <select id="hydrationEndHour" class="input" style="min-height:48px;">
                 <option value="18">6:00 PM</option>
                 <option value="19">7:00 PM</option>
                 <option value="20" selected>8:00 PM</option>
@@ -563,10 +531,44 @@
           <button type="button" id="saveHydrationBtn" class="care-btn-primary">Save Hydration Schedule</button>
         </section>
 
-        <!-- Closed-App Web Push Notifications -->
-        <section class="panel" style="margin-top:16px;padding:18px;border:1px solid var(--border);border-radius:18px;background:#ffffff;display:grid;gap:12px;">
+        <section id="movementRemindersStep" hidden style="display:grid;gap:14px;">
+          <section class="form-card" aria-labelledby="reminderSettingsTitle">
+            <div class="field-row">
+              <div class="field-head">
+                <div>
+                  <p class="field-label" id="reminderSettingsTitle">Enable daily movement nudges</p>
+                  <p class="hint">One gentle nudge near your chosen time.</p>
+                </div>
+                <label class="switch" aria-label="Enable daily reminders">
+                  <input type="checkbox" id="enabledToggle" checked>
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <label class="field-label" for="preferredTime">Preferred time</label>
+              <input class="time-input" type="time" id="preferredTime" value="09:00" step="60">
+            </div>
+
+            <div class="field-row">
+              <label class="field-label" for="cityInput">Your city</label>
+              <input class="input" type="text" id="cityInput" placeholder="Enter your city" autocomplete="address-level2">
+              <p class="hint">Used to check local weather for indoor or outdoor suggestions.</p>
+            </div>
+
+            <button class="save-button" type="button" id="saveButton">Save Reminder Settings</button>
+          </section>
+
+          <section class="preview-card" aria-live="polite">
+            <h3>Preview</h3>
+            <p id="previewText">Your morning reminder will appear here after you save your settings.</p>
+          </section>
+        </section>
+
+        <section id="pushAlertsStep" hidden class="panel" style="margin-top:8px;padding:18px;border:1px solid var(--border);border-radius:18px;background:#ffffff;display:grid;gap:12px;">
           <div>
-            <h2 style="margin:0;font-size:1.12rem;font-weight:800;color:#1a1512;">Closed-App Push Alerts</h2>
+            <h2 style="margin:0;font-size:1.18rem;font-weight:800;color:#1a1512;">Closed-App Push Alerts</h2>
             <p class="hint" id="pushStatusText" style="margin:4px 0 0;">Checking push alert availability...</p>
           </div>
 
@@ -576,7 +578,7 @@
             <button type="button" id="disablePushBtn" class="care-link-btn" hidden>Turn Off Push</button>
           </div>
 
-          <div style="border-top:1px solid var(--border);padding-top:10px;font-size:0.86rem;line-height:1.5;color:#52443a;display:grid;gap:6px;">
+          <div style="border-top:1px solid var(--border);padding-top:10px;font-size:0.9rem;line-height:1.55;color:#52443a;display:grid;gap:6px;">
             <strong style="color:#1a1512;">How PWA reminders work on your device</strong>
             <span><strong>Android &amp; Desktop:</strong> Allow notifications and turn on Push Alerts to receive hydration nudges even when Wellora is closed.</span>
             <span><strong>iPhone &amp; iPad (iOS 16.4+):</strong> Tap Share in Safari, choose <em>Add to Home Screen</em>, open Wellora from that icon, then enable Push Alerts.</span>
@@ -584,7 +586,7 @@
           </div>
         </section>
 
-        <div class="status-card" id="statusMessage" aria-live="polite"></div>
+        <div class="status-card" id="statusMessage" aria-live="polite" style="margin-top:12px;"></div>
       </div>
 
       <div id="hydrationToastBanner" class="wellora-toast-banner" hidden role="status" aria-live="polite">
@@ -662,6 +664,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
   <script src="wellora-care.js"></script>
+  <script src="wellora-stepper.js"></script>
   <script src="wellora-flow.js"></script>
   <script>
     const supabaseClient = window.createWelloraSupabaseClient();
@@ -1280,6 +1283,27 @@
     }
 
     init();
+  </script>
+  <script>
+    (function () {
+      if (!window.WelloraStepper) return;
+      const contentEl = document.querySelector(".screen > .content");
+      const navEl = document.querySelector(".screen > .bottom-nav");
+      window._remindersStepper = window.WelloraStepper.create({
+        scrollEl: contentEl,
+        insertBefore: navEl,
+        ariaLabel: "Reminders steps",
+        steps: [
+          { el: document.getElementById("hydrationTrackerStep"), title: "Water Today" },
+          { el: document.getElementById("hydrationScheduleStep"), title: "Hydration Schedule" },
+          { el: document.getElementById("movementRemindersStep"), title: "Movement Nudges" },
+          { el: document.getElementById("pushAlertsStep"), title: "Push Alerts" }
+        ],
+        onChange: function () {
+          if (typeof clearStatus === "function") clearStatus();
+        }
+      });
+    })();
   </script>
   <script src="translations.js"></script>
   <script src="legal-footer.js"></script>

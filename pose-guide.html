@@ -378,39 +378,48 @@
       </header>
 
       <div class="app-shell pose-scroll" id="poseScroll">
-      <!-- Step 1: Privacy & No-Recording Gate -->
+      <!-- Step 1 & 2: Pre-Camera Setup Gate -->
       <section id="privacyGateView" class="privacy-box">
-        <div>
-          <h2>Before You Turn On Your Camera</h2>
-          <p class="privacy-intro">Choose an activity and confirm all three privacy and safety checks. Your camera will never start until you agree and tap Start.</p>
+        <div id="poseGateStep1" style="display:grid;gap:14px;">
+          <div>
+            <h2>Choose Your Activity</h2>
+            <p class="privacy-intro">Pick one movement below. Your camera stays off until you complete the privacy checks on the next step.</p>
+          </div>
+
+          <div class="mode-grid" role="group" aria-label="Choose tracking mode">
+            <button type="button" class="mode-btn is-active" data-pose-mode="arm_raises" aria-pressed="true">Arm Raises</button>
+            <button type="button" class="mode-btn" data-pose-mode="sit_to_stand" aria-pressed="false">Sit-to-Stand</button>
+            <button type="button" class="mode-btn" data-pose-mode="side_reaches" aria-pressed="false">Side Reaches</button>
+            <button type="button" class="mode-btn" data-pose-mode="posture_check" aria-pressed="false">Posture Check</button>
+          </div>
+
+          <p id="activeModeCue" class="privacy-intro" style="font-weight:700;color:#8d4825;"></p>
         </div>
 
-        <div class="mode-grid" role="group" aria-label="Choose tracking mode">
-          <button type="button" class="mode-btn is-active" data-pose-mode="arm_raises" aria-pressed="true">Arm Raises</button>
-          <button type="button" class="mode-btn" data-pose-mode="sit_to_stand" aria-pressed="false">Sit-to-Stand</button>
-          <button type="button" class="mode-btn" data-pose-mode="side_reaches" aria-pressed="false">Side Reaches</button>
-          <button type="button" class="mode-btn" data-pose-mode="posture_check" aria-pressed="false">Posture Check</button>
+        <div id="poseGateStep2" hidden style="display:grid;gap:14px;">
+          <div>
+            <h2>Privacy &amp; Safety Checks</h2>
+            <p class="privacy-intro">Confirm all three checks below. Your camera will never start until you agree and tap Start.</p>
+          </div>
+
+          <label class="check-row">
+            <input type="checkbox" id="checkDeviceOnly">
+            <span>I understand the camera runs only on my device and is never recorded or saved.</span>
+          </label>
+
+          <label class="check-row">
+            <input type="checkbox" id="checkNoUpload">
+            <span>I understand no photos, video frames, or body outlines are sent to servers, AI services, or caregivers.</span>
+          </label>
+
+          <label class="check-row">
+            <input type="checkbox" id="checkSafeSpace">
+            <span>I am in a clear, well-lit space with sturdy support nearby and know I can stop anytime.</span>
+          </label>
+
+          <button type="button" id="startCameraBtn" class="care-btn-primary" disabled>Start Camera Preview</button>
+          <p class="disclaimer-note">Friendly movement counts and posture cues only — not medical assessments.</p>
         </div>
-
-        <p id="activeModeCue" class="privacy-intro" style="font-weight:700;color:#8d4825;"></p>
-
-        <label class="check-row">
-          <input type="checkbox" id="checkDeviceOnly">
-          <span>I understand the camera runs only on my device and is never recorded or saved.</span>
-        </label>
-
-        <label class="check-row">
-          <input type="checkbox" id="checkNoUpload">
-          <span>I understand no photos, video frames, or body outlines are sent to servers, AI services, or caregivers.</span>
-        </label>
-
-        <label class="check-row">
-          <input type="checkbox" id="checkSafeSpace">
-          <span>I am in a clear, well-lit space with sturdy support nearby and know I can stop anytime.</span>
-        </label>
-
-        <button type="button" id="startCameraBtn" class="care-btn-primary" disabled>Start Camera Preview</button>
-        <p class="disclaimer-note">This tracker gives friendly movement counts and posture cues only. It does not diagnose medical conditions or replace advice from a healthcare professional.</p>
       </section>
 
       <!-- Step 2: Live 9:16 Camera Studio -->
@@ -495,12 +504,14 @@
         <a href="home.html" class="care-link-btn" style="width:100%;">Back to Home</a>
       </section>
       </div>
+      <div id="poseGateStepBar"></div>
     </main>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
   <script src="wellora-care.js"></script>
+  <script src="wellora-stepper.js"></script>
   <script type="module" src="/src/pose-tracker.js"></script>
   <script src="wellora-guide.js"></script>
 </body>

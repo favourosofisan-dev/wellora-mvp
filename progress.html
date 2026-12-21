@@ -731,6 +731,7 @@
         </header>
 
         <section class="main">
+          <div id="progressSummaryStep">
           <section class="hero">
             <h2 class="hero-title" data-i18n="progressHeroTitle">Your steady progress</h2>
             <p class="hero-text" data-i18n="progressHeroText">Every check in counts. Here's a gentle view of your movement streak, completed sessions, and recent activity.</p>
@@ -778,8 +779,9 @@
               <p class="summary-value" id="activeMinutes">0 min</p>
             </article>
           </section>
+          </div>
 
-          <section class="whatsapp-share-card" id="whatsappShareCard" aria-label="Share on WhatsApp">
+          <section class="whatsapp-share-card" id="whatsappShareCard" aria-label="Share on WhatsApp" hidden>
             <div class="whatsapp-share-info">
               <span class="icon-chip icon-chip--whatsapp" aria-hidden="true">
                 <svg viewBox="0 0 24 24">
@@ -803,7 +805,7 @@
             </div>
           </section>
 
-          <section class="activity-section ai-summary-card hidden" id="weeklySummarySection" aria-labelledby="weeklySummaryTitle">
+          <section class="activity-section ai-summary-card" id="weeklySummarySection" aria-labelledby="weeklySummaryTitle" hidden>
             <div class="section-head">
               <h2 class="section-title" id="weeklySummaryTitle" data-i18n="weeklySummaryTitle">Your Weekly AI Summary</h2>
             </div>
@@ -811,14 +813,14 @@
             <p class="ai-summary-note" id="weeklySummaryNote" data-i18n="weeklySummaryNote">Summaries appear after a full week of journal check-ins.</p>
           </section>
 
-          <section class="activity-section" id="dailyCheckInsSection" aria-labelledby="dailyCheckInsTitle">
+          <section class="activity-section" id="dailyCheckInsSection" aria-labelledby="dailyCheckInsTitle" hidden>
             <div class="section-head">
               <h2 class="section-title" id="dailyCheckInsTitle">Recent Daily Check-Ins</h2>
             </div>
             <div class="activity-list" id="dailyCheckInsList"></div>
           </section>
 
-          <section class="activity-section" id="hydrationSummarySection" aria-labelledby="hydrationSummaryTitle">
+          <section class="activity-section" id="hydrationSummarySection" aria-labelledby="hydrationSummaryTitle" hidden>
             <div class="section-head">
               <h2 class="section-title" id="hydrationSummaryTitle">Hydration Today</h2>
               <a class="link-button" href="reminders.html" style="text-decoration:none;display:inline-flex;align-items:center;">Manage</a>
@@ -826,7 +828,7 @@
             <div class="activity-list" id="hydrationSummaryCard"></div>
           </section>
 
-          <section class="activity-section" id="poseSessionsSection" aria-labelledby="poseSessionsTitle">
+          <section class="activity-section" id="poseSessionsSection" aria-labelledby="poseSessionsTitle" hidden>
             <div class="section-head">
               <h2 class="section-title" id="poseSessionsTitle">AI Camera Sessions</h2>
               <a class="link-button" href="pose-guide.html" style="text-decoration:none;display:inline-flex;align-items:center;">Open Tracker</a>
@@ -834,7 +836,7 @@
             <div class="activity-list" id="poseSessionsList"></div>
           </section>
 
-          <section class="activity-section" aria-labelledby="recentActivityTitle">
+          <section class="activity-section" id="recentActivitySection" aria-labelledby="recentActivityTitle" hidden>
             <div class="section-head">
               <h2 class="section-title" id="recentActivityTitle" data-i18n="recentlyCompleted">Recently completed</h2>
               <button class="link-button" type="button" id="scrollTopButton" data-i18n="top">Top</button>
@@ -1578,7 +1580,6 @@
         streakCount.textContent = "0 days";
         activeMinutes.textContent = "0 min";
         activityList.innerHTML = buildActivityMarkup([]);
-        weeklySummarySection.classList.add("hidden");
         setStatus(error.message || t("progressLoadError", "We couldn't load your progress right now."), "error");
       }
     }
@@ -1586,9 +1587,33 @@
     window.addEventListener("wellora:languagechange", applyProgressTranslations);
     init();
   </script>
+  <script src="wellora-stepper.js"></script>
   <script src="legal-footer.js"></script>
   <script src="wellora-guide.js"></script>
   <script src="/pwa.js"></script>
+  <script>
+    (function () {
+      if (!window.WelloraStepper) return;
+      const mainEl = document.querySelector(".shell > .app > .main");
+      const navEl = document.querySelector(".shell > .app > .bottom-nav");
+      const defs = [
+        { el: document.getElementById("progressSummaryStep"), title: "Your Summary" },
+        { el: document.getElementById("hydrationSummarySection"), title: "Hydration Today" },
+        { el: document.getElementById("dailyCheckInsSection"), title: "Daily Check-Ins" },
+        { el: document.getElementById("poseSessionsSection"), title: "AI Camera Sessions" },
+        { el: document.getElementById("weeklySummarySection"), title: "Weekly Summary" },
+        { el: document.getElementById("recentActivitySection"), title: "Recent Exercises" },
+        { el: document.getElementById("whatsappShareCard"), title: "Share With Family" }
+      ].filter(function (s) { return Boolean(s.el); });
+
+      window.WelloraStepper.create({
+        steps: defs,
+        scrollEl: mainEl,
+        insertBefore: navEl,
+        ariaLabel: "Progress sections"
+      });
+    })();
+  </script>
 </body>
 </html>
 

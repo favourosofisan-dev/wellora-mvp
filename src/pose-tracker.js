@@ -498,6 +498,8 @@ function initPoseTracker() {
     gateView.hidden = true;
     summaryView.hidden = true;
     liveView.hidden = false;
+    const gateBar = document.getElementById("poseGateStepBar");
+    if (gateBar) gateBar.hidden = true;
     if (poseScroll) poseScroll.scrollTop = 0;
     statusBanner.hidden = false;
     statusBanner.textContent = "Requesting camera access...";
@@ -639,10 +641,28 @@ function initPoseTracker() {
     saveSummaryBtn.textContent = "Saved to Progress";
     saveStatusMsg.textContent = "Numeric summary saved on this device. No video or photos were stored.";
   });
+  let poseGateStepper = null;
+  const poseGateBar = document.getElementById("poseGateStepBar");
+  const poseGateStep1 = document.getElementById("poseGateStep1");
+  const poseGateStep2 = document.getElementById("poseGateStep2");
+  if (window.WelloraStepper && poseGateBar && poseGateStep1 && poseGateStep2) {
+    poseGateStepper = window.WelloraStepper.create({
+      scrollEl: poseScroll,
+      mountInto: poseGateBar,
+      ariaLabel: "Camera setup steps",
+      steps: [
+        { el: poseGateStep1, title: "Choose Activity" },
+        { el: poseGateStep2, title: "Privacy Checks" }
+      ]
+    });
+  }
+
   restartSessionBtn.addEventListener("click", function () {
     summaryView.hidden = true;
     liveView.hidden = true;
     gateView.hidden = false;
+    if (poseGateBar) poseGateBar.hidden = false;
+    if (poseGateStepper) poseGateStepper.goTo(0, true);
     if (poseScroll) poseScroll.scrollTop = 0;
   });
 
